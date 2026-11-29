@@ -1,5 +1,13 @@
 # CEC Handover
 
+## Space Camp 명칭 통일: Summer & Winter Special (2026-11-29, 최신)
+
+- **대표 결정**: Space Camp를 겨울 전용이나 여름 전용으로 소개하지 않습니다. 공식 명칭은 `Space Camp — Summer & Winter Special`, 한국어는 `여름·겨울 특별 영어 과정`입니다.
+- **적용**: 공통 Camps 메뉴(PC·모바일 같은 목록) 61개 파일, About 카드 태그·소개문, Start Here 카드, 결제 페이지 배지, why-spacecamp 안내·등록가 라벨, Space Camp 메인 title·meta description·부제, space-camp-lock title, 홈 3종 첫 줄 주석.
+- **연중 유지**: 계절마다 문구나 홈페이지(index_black/index_space)를 바꾸지 않습니다. 새 페이지에 Space Camp 메뉴를 넣을 때도 위 명칭을 그대로 씁니다.
+- **바꾸지 않은 것**: 수강료($99)·Stripe 링크·결제 버튼, 회원 권한(require-auth), 교육과정, Supabase·Worker, 모집 일정(확정하지 않음).
+- 아래 기록의 "Summer Special" 표기는 당시 기록이므로 그대로 둡니다.
+
 ## Space Camp 재노출: Camps 드롭다운 17개 + About/Start Here 카드 (Four→Five Worlds) (최신)
 
 - **배경**: `/space-camp/`(20단계 스텝 + 수료증, 우주 주제 영어)는 실제로 존재·운영 중인 콘텐츠였으나 과거 커밋 `4a4c6385b`(2026-06-12, Programs 드롭다운의 `/nasa-space-camp/`를 CSS 미비 이유로 제거한 것 — 이번과는 다른 메뉴·다른 페이지)와는 별개로, Camps 드롭다운에는 애초부터 노출된 적이 없었음. 현행 진입점 `/space-camp/`(step01~20, certificate) 확인 후 재노출 진행
