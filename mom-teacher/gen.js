@@ -52,7 +52,7 @@ const ph=prs.map(p=>`<div class="sent" style="border-color:rgba(143,175,143,0.2)
 const rh=ros.map(r=>{const c=r.r==='mom'?'mom':'kid';const l=r.r==='mom'?'MOTHER (엄마)':'CHILD (아이)';return`<div class="role"><div class="role-label role-${c}">${l}</div><div class="role-line role-line-${c}">"${r.en}"<div class="role-kr">${r.kr}</div></div></div>`;}).join('\n');
 const wh=wds.map(x=>`<span style="background:white;padding:4px 12px;border-radius:8px;font-size:0.82rem;font-weight:700;">${x.en} <span style="color:var(--brown-muted);">${x.kr}</span></span>`).join(' ');
 const aiS=sns.map(s=>'- '+s.en).join('\\n');
-const h=`<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>EP${nn} ${bk} \u2014 엄마 영어 선생님 | CEC</title><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet"><style>${CSS}</style></head><body>
+const h=`<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>EP${nn} ${bk} \u2014 엄마 영어 선생님 | CEC</title><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet"><style>${CSS}</style><script src="/tutor/tutor-link.js"></script></head><body>
 <nav class="nav"><a class="nav-brand" href="/mom-teacher/"><span>Mom</span> Teacher</a><ul class="nav-links"><li><a href="/mom-teacher/">Home</a></li><li><a href="/mom-teacher/ep${nn}.html" class="active">EP${nn}</a></li><li><a href="/">CEC Main</a></li></ul></nav>
 <div class="wrap">
 <section class="ep-hero"><div class="ep-hero-img"><img src="${img}" alt="${bk}"></div><div class="ep-hero-text"><div class="ep-eyebrow">EPISODE ${nn}</div><h1 class="ep-title">${bk}</h1><div class="ep-author">${au}, ${yr}</div><div class="ep-desc">${st}</div><div class="ep-tags"><span class="ep-tag tag-grade">${gn[g]} 연계</span><span class="ep-tag tag-level">${gl[g]} Level</span></div></div></section>
@@ -67,7 +67,7 @@ const h=`<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="
 </div>
 <script>
 ${BASE_SCRIPT}
-function openAI(){var p="${gn[g]} 자녀 엄마입니다. ${bk} 읽어주기 연습 중.\\n문장:\\n${aiS}\\n발음 교정과 감정 넣는 법 알려주세요.";navigator.clipboard.writeText(p);setTimeout(function(){window.open('https://chatgpt.com/g/g-69b48918e32c81919f5a6c6c6d187df3-yeongeo-tyuteo-cec-englishcamp-c');},300);}
+function openAI(){var p="${gn[g]} 자녀 엄마입니다. ${bk} 읽어주기 연습 중.\\n문장:\\n${aiS}\\n발음 교정과 감정 넣는 법 알려주세요.";navigator.clipboard.writeText(p);setTimeout(function(){window.open('/tutor/go.html?camp=c');},300);}
 </script></body></html>`;
 fs.writeFileSync(__dirname+'/ep'+nn+'.html',h,'utf8');
 console.log('ep'+nn+'.html G'+g+'W'+ww+' '+bk);

@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>CEC AI 튜터 연결</title>
+<style>
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic",sans-serif;background:#0b1626;color:#eef3fa;display:flex;min-height:100vh;align-items:center;justify-content:center}
+  .card{max-width:560px;width:calc(100% - 32px);background:#13233a;border:1px solid #2b4466;border-radius:16px;padding:24px;box-sizing:border-box;margin:16px 0}
+  h1{font-size:1.25rem;margin:0 0 12px}
+  p,li{line-height:1.6;margin:8px 0}
+  ul{padding-left:20px;margin:6px 0}
+  .muted{color:#a9bbd3;font-size:.9rem}
+  .warn{background:#3a2a10;border:1px solid #8a6420;border-radius:10px;padding:12px;margin:12px 0}
+  .btn,button{display:inline-block;font:inherit;border:0;border-radius:10px;padding:12px 16px;margin:6px 6px 0 0;cursor:pointer;background:#2f7cf6;color:#fff;text-decoration:none}
+  .secondary{background:#2b4466}
+  button[aria-disabled=true],button:disabled{opacity:.45;cursor:not-allowed}
+  label{display:flex;gap:8px;align-items:flex-start;margin:10px 0}
+  textarea{width:100%;box-sizing:border-box;min-height:160px;background:#0b1626;color:#eef3fa;border:1px solid #2b4466;border-radius:8px;padding:8px;font:inherit;font-size:.85rem}
+  #status{margin-top:12px}
+  :root{--camp:#2f7cf6}
+  .card{border-top:6px solid var(--camp)}
+  #openBtn,#fallbackBtn{background:var(--camp)}
+  .hero{display:flex;gap:14px;align-items:center;margin:0 0 8px}
+  .avatar{width:64px;height:64px;border-radius:50%;flex:0 0 64px;background:var(--camp);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.6rem;color:#fff;overflow:hidden}
+  .avatar img{width:100%;height:100%;object-fit:contain;background:#fff}
+  .hero h1{margin:0}
+  .hero .sub{color:#a9bbd3;font-size:.9rem}
+  .lesson{background:#0f1d31;border:1px solid var(--camp);border-radius:12px;padding:12px 14px;margin:12px 0}
+  .lesson h2{font-size:1rem;margin:0 0 6px}
+  .lesson dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px}
+  .lesson dt{color:#a9bbd3;font-size:.85rem;white-space:nowrap}
+  .lesson dd{margin:0}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{background:#1d3150;border:1px solid #2b4466;border-radius:999px;padding:2px 10px;font-size:.85rem}
+  .lesson pre{white-space:pre-wrap;margin:0;font:inherit;font-size:.85rem}
+  #voice ol{padding-left:20px;margin:6px 0}
+</style>
+<script src="/tutor/tutor-config.js"></script>
+<script src="/tutor/approved-lessons.js"></script>
+</head>
+<body>
+<main class="card" id="card">
+  <div class="hero">
+    <div class="avatar" id="avatar" aria-hidden="true">AI</div>
+    <div><h1 id="title">CEC AI 튜터 연결</h1><div class="sub" id="sub"></div></div>
+  </div>
+  <p id="msg" class="muted">연결 정보를 확인하고 있어요.</p>
+  <section class="lesson" id="lesson" hidden>
+    <h2>오늘 수업</h2>
+    <dl id="lessonList"></dl>
+    <pre id="lessonRaw" hidden></pre>
+  </section>
+
+  <!-- 연령별 이용 조건: 설정을 못 읽거나 캠프 정보가 없어도 항상 보이는 기본 안내 -->
+  <div id="ageAll" class="warn">
+    <p><strong>연령별 이용 조건</strong></p>
+    <ul>
+      <li>Camp A (Robo) · 어린이: <strong>보호자 본인 계정</strong>을 이용합니다. 만 13세 미만 학생은 ChatGPT를 직접 쓰지 않고, <strong>보호자(수업 중에는 교사)가 직접</strong> 입력·대화합니다.</li>
+      <li>Camp B (Rex) · 만 13세 이상: 만 18세 미만은 <strong>보호자 동의</strong>가 있어야 합니다. 만 13세 미만이면 보호자·교사가 직접 사용합니다.</li>
+      <li>Camp C (Vix) · <strong>만 18세 이상</strong> 성인 학습자용입니다.</li>
+    </ul>
+  </div>
+  <p id="account" class="muted">ChatGPT 계정(무료 또는 유료)은 이용자가 직접 준비합니다. ChatGPT 유료 구독료는 이용자 부담이며 CEC가 부담하지 않습니다. CEC 수업 이용은 기존 CEC 회원 조건을 따릅니다.</p>
+  <div id="ageCamp" class="warn" hidden>
+    <p id="ageText"></p>
+  </div>
+  <div id="gate" hidden>
+    <label><input type="checkbox" id="ageOk"> <span id="ageLabel"></span></label>
+    <label><input type="checkbox" id="privacyOk"> <span>이름·학교·주소·전화번호·이메일 같은 <strong>개인정보를 입력하거나 말하지 않습니다.</strong></span></label>
+  </div>
+
+  <div id="actions" hidden>
+    <button id="openBtn" type="button" aria-disabled="true">ChatGPT 열기</button>
+    <button id="copyBtn" class="secondary" type="button" hidden>복사하기</button>
+    <button id="manualBtn" class="secondary" type="button" hidden>직접 복사하기</button>
+    <div id="fallback" hidden>
+      <p class="muted">기존 튜터가 열리지 않거나 이용할 수 없다고 나오면 아래 버튼을 누르세요. 튜터 지침과 오늘 수업 정보가 복사되고 일반 ChatGPT가 열려요. 입력창에 붙여넣기만 하면 돼요(직접 쓸 필요 없음).</p>
+      <button id="fallbackBtn" type="button" aria-disabled="true">일반 ChatGPT로 이용하기</button>
+    </div>
+  </div>
+  <div id="manual" hidden>
+    <p class="muted" id="manualMsg">아래 글을 모두 선택해 복사(Ctrl+C, 휴대폰은 길게 눌러 '복사')한 뒤, ChatGPT 입력창에 붙여넣기 하세요.</p>
+    <textarea id="manualText" readonly></textarea>
+    <button id="selectBtn" class="secondary" type="button">전체 선택</button>
+  </div>
+  <div id="voice" class="muted" hidden>
+    <p><strong>음성(Voice)으로 대화하기</strong></p>
+    <ol>
+      <li>ChatGPT가 첫 답을 하면 입력창 오른쪽의 음성(Voice) 버튼을 눌러 말로 대화해요.</li>
+      <li>무료 계정은 음성 사용량에 하루 한도가 있어요. 한도가 끝나면 글로 이어가면 돼요.</li>
+      <li>말할 때도 이름·학교·주소·전화번호 같은 개인정보는 말하지 않아요.</li>
+      <li id="voiceKid" hidden>Camp A: 보호자(수업 중에는 교사)가 기기를 조작하고, 학생은 옆에서 함께 듣고 말해요.</li>
+    </ol>
+  </div>
+  <p id="status" class="muted" role="status"></p>
+</main>
+<script>
+(function () {
+  var CFG = window.CEC_TUTOR_CONFIG;
+  var $ = function (id) { return document.getElementById(id); };
+  var KEY = 'cecTutorHandoff';
+
+  var AGE = {
+    a: { text: 'Camp A (Robo)는 초등 과정입니다. 어린이는 보호자 본인의 ChatGPT 계정을 이용합니다. 만 13세 미만 학생은 ChatGPT를 직접 사용하지 않고, 보호자(수업 중에는 교사)가 직접 입력·대화하며 학생은 옆에서 함께 듣고 말합니다.',
+         label: '보호자 본인 계정으로, 보호자(또는 교사)가 직접 ChatGPT를 사용합니다.' },
+    b: { text: 'Camp B (Rex)는 만 13세 이상 학생용입니다. 만 18세 미만은 보호자 동의가 있어야 합니다. 만 13세 미만이면 보호자 또는 교사가 직접 사용해 주세요.',
+         label: '만 13세 이상이며 (만 18세 미만이면) 보호자 동의를 받았습니다. 또는 보호자·교사가 직접 사용합니다.' },
+    c: { text: 'Camp C (Vix)는 만 18세 이상 성인 학습자용입니다. 만 18세 미만은 이용하지 않습니다.',
+         label: '만 18세 이상입니다.' },
+    none: { label: '위 연령별 이용 조건을 지킵니다.' }
+  };
+
+  // 수업 정보에 섞여 들어온 개인정보 형태(이메일·전화·주민/외국인등록번호·카드번호)
+  // 마지막 방어선일 뿐이다. 1차 기준은 tutor-link.js의 승인 교재 폴더·입력칸·저장소 검사와 1회용 번호 일치.
+  var PII = [
+    /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i,                                   // 이메일
+    /(^|[^\d])01[016789][-.\s]?\d{3,4}[-.\s]?\d{4}(?!\d)/,                  // 한국 휴대전화
+    /(^|[^\d])0\d{1,2}[-.\s)]{1,2}\d{3,4}[-.\s]\d{4}(?!\d)/,                // 한국 지역번호·070
+    /(^|[^\d])(1[56]\d{2}|1588|1577|1544)[-.\s]\d{4}(?!\d)/,                   // 한국 대표번호
+    /\+\s?\d{1,3}[\s.-]?\(?\d{1,4}\)?(?:[\s.-]?\d{2,5}){2,4}(?!\d)/,           // 국제(+국가번호)
+    /(^|[^\d])(00[1-9]|011)[\s.-]?\d{1,3}[\s.-]?\d{2,4}[\s.-]?\d{3,4}[\s.-]?\d{3,4}(?!\d)/, // 국제전화 접두
+    /(^|[^\d])(?:1[\s.-]?)?\(\d{3}\)\s?\d{3}[\s.-]?\d{4}(?!\d)/,              // 미국 (212) 555-1234
+    /(^|[^\d])(?:1[\s.-])?\d{3}[\s.-]\d{3}[\s.-]\d{4}(?!\d)/,                  // 미국 212-555-1234
+    /(^|[^\d])\d{3}[\s-]\d{2}[\s-]\d{4}(?!\d)/,                               // 미국 SSN
+    /(^|[^\d])\d{6}[-\s]?[1-8]\d{6}(?!\d)/,                                   // 주민·외국인등록번호
+    /(^|[^\d])(?:\d{4}[-\s]?){3}\d{4}(?!\d)/                                  // 카드번호
+  ];
+  function hasPII(s) { for (var i = 0; i < PII.length; i++) if (PII[i].test(s)) return true; return false; }
+
+  // 열기 버튼별 복사할 글: main(openBtn), fb(fallbackBtn: 기존 튜터가 안 열릴 때 일반 ChatGPT)
+  var state = { p: { main: { text: '', needCopy: false, manual: false }, fb: { text: '', needCopy: false, manual: false } }, manualKey: 'main' };
+  var BTN = { main: 'openBtn', fb: 'fallbackBtn' };
+
+  function gateOk() { return $('ageOk').checked && $('privacyOk').checked; }
+  function refreshGate() {
+    var ok = gateOk();
+    $('openBtn').setAttribute('aria-disabled', ok ? 'false' : 'true');
+    $('fallbackBtn').setAttribute('aria-disabled', ok ? 'false' : 'true');
+    $('copyBtn').disabled = !ok; $('manualBtn').disabled = !ok;
+    if (!ok) $('manual').hidden = true;
+  }
+  function showGate(key) {
+    var a = AGE[key] || AGE.none;
+    if (AGE[key]) { $('ageAll').hidden = true; $('ageCamp').hidden = false; $('ageText').textContent = a.text; }
+    $('ageLabel').textContent = a.label;
+    $('gate').hidden = false;
+    $('ageOk').onchange = refreshGate; $('privacyOk').onchange = refreshGate;
+    refreshGate();
+  }
+
+  function showManual(key, msg) {
+    state.manualKey = key;
+    $('manualText').value = state.p[key].text;
+    if (msg) $('manualMsg').textContent = msg;
+    $('manual').hidden = false;
+    $('manualText').focus(); $('manualText').select();
+  }
+  $('selectBtn').onclick = function () {
+    var t = $('manualText'); t.focus(); t.select();
+    try { t.setSelectionRange(0, t.value.length); } catch (e) {}
+    var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+    $('status').textContent = ok ? '복사했어요. ChatGPT 입력창에 붙여넣기 하세요.' : '선택했어요. Ctrl+C(휴대폰은 길게 눌러 복사)로 복사하세요.';
+  };
+  $('manualBtn').onclick = function () { if (!gateOk()) return; showManual('main'); };
+
+  function copyText(text) {
+    return new Promise(function (resolve) {
+      if (!text) return resolve(true);
+      try {
+        if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') return resolve(false);
+        navigator.clipboard.writeText(text).then(function () { resolve(true); }, function () { resolve(false); });
+      } catch (e) { resolve(false); }
+    });
+  }
+  function copyFailed(key) {
+    state.p[key].manual = true;
+    showManual(key, '자동 복사가 되지 않았어요. 아래 글을 모두 선택해 직접 복사한 뒤, 같은 버튼을 다시 누르세요.');
+    $(BTN[key]).textContent = '복사했어요 · ChatGPT 열기';
+  }
+  $('copyBtn').onclick = function () {
+    if (!gateOk()) return;
+    copyText(state.p.main.text).then(function (ok) {
+      if (ok) $('status').textContent = '복사했어요. ChatGPT 입력창에 붙여넣기 하세요.'; else copyFailed('main');
+    });
+  };
+  function openFrom(key) {
+    return function (ev) {
+      ev.preventDefault();
+      if (!gateOk()) { $('status').textContent = '위 확인 항목에 모두 체크해 주세요.'; return; }
+      var href = $(BTN[key]).getAttribute('data-url'), p = state.p[key];
+      if (!href) return;
+      if (!p.needCopy || p.manual) { location.assign(href); return; }
+      copyText(p.text).then(function (ok) {
+        if (!ok) return copyFailed(key);
+        if (!gateOk()) { $('status').textContent = '복사는 됐지만 확인 항목이 해제되어 이동하지 않았어요. 다시 체크해 주세요.'; return; }
+        location.assign(href);
+      });
+    };
+  }
+  $('openBtn').addEventListener('click', openFrom('main'));
+  $('fallbackBtn').addEventListener('click', openFrom('fb'));
+
+  function setupOpen(url, payload, needCopy, copyLabel) {
+    var p = state.p.main;
+    p.text = payload || ''; p.needCopy = !!(needCopy && p.text); p.manual = false;
+    $('openBtn').setAttribute('data-url', url);
+    $('openBtn').textContent = p.needCopy ? '복사하고 ChatGPT 열기' : 'ChatGPT 열기';
+    if (p.text) { $('copyBtn').hidden = false; $('copyBtn').textContent = copyLabel; $('manualBtn').hidden = false; }
+    $('actions').hidden = false;
+    refreshGate();
+  }
+  function setupFallback(url, payload) {
+    var p = state.p.fb;
+    p.text = payload || ''; p.needCopy = !!p.text; p.manual = false;
+    $('fallbackBtn').setAttribute('data-url', url);
+    $('fallback').hidden = false;
+    refreshGate();
+  }
+
+  function fail(text) {
+    $('title').textContent = 'AI 튜터 연결 오류';
+    $('msg').textContent = text + ' 아래 연령별 이용 조건을 지키는 경우에만 일반 ChatGPT를 열어 이용하세요.';
+    showGate(null);
+    setupOpen((CFG && CFG.generalUrl) || 'https://chatgpt.com/', '', false, '');
+  }
+
+  // 수업 페이지가 넘긴 수업 정보: 같은 캠프·제한 시간 안의 것만 쓰고, 읽은 즉시 삭제
+  function takeHandoff(campKey, maxAgeSec, nonce) {
+    var raw = null;
+    try { raw = localStorage.getItem(KEY); localStorage.removeItem(KEY); } catch (e) { return { text: '' }; }
+    if (!raw) return { text: '' };
+    try {
+      var h = JSON.parse(raw);
+      if (!h || typeof h.text !== 'string' || h.camp !== campKey) return { text: '', dropped: 'camp' };
+      if (!nonce || h.n !== nonce) return { text: '', dropped: 'nonce' };
+      if (!(Date.now() - h.t <= maxAgeSec * 1000)) return { text: '', dropped: 'old' };
+      if (!isApprovedPage(h.p)) return { text: '', dropped: 'unapproved' };
+      var t = h.text.trim();
+      if (hasPII(t)) return { text: '', dropped: 'pii' };
+      var f = parseLesson(t);
+      if (!f.stage && !f.book && !f.keys.length && !f.words.length) return { text: '', dropped: 'nofields' };
+      // 아직 쓰지 않는다. 출처 페이지의 정적 교재 데이터와 맞춰 본 뒤(verifyHandoff) 일치한 항목만 쓴다.
+      return { text: '', fields: f, p: h.p, pending: true };
+    } catch (e) { return { text: '' }; }
+  }
+
+  // 출처 무결성: 넘어온 항목 하나하나가 승인된 출처 페이지의 정적 파일(HTML·내장 교재 데이터)에 그대로 있는지 확인한다.
+  // - 같은 사이트의 그 페이지 파일만 읽는다(새 서버·새 공개 파일 없음, 스크립트는 실행하지 않음).
+  // - 페이지에 없는 값(학생이 입력한 이름·학교·주소·답변 등)은 버린다. 확인할 수 없으면(읽기 실패·시간 초과) 수업 정보를 쓰지 않는다.
+  function normText(s) {
+    s = String(s || '');
+    try { s = s.normalize('NFC'); } catch (e) {}
+    return s.replace(/\\u([0-9a-fA-F]{4})/g, function (_, h) { return String.fromCharCode(parseInt(h, 16)); })
+      .replace(/\\(['"\/\\])/g, '$1').replace(/\\[nrt]/g, ' ')
+      .replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[ ​]/g, ' ')
+      .replace(/\s+/g, ' ').toLowerCase().trim();
+  }
+  function sourceText(html) {
+    var doc = new DOMParser().parseFromString(html, 'text/html');
+    return normText((doc.title || '') + ' \n ' + (doc.documentElement ? doc.documentElement.textContent : ''));
+  }
+  var LATIN = /[0-9a-z]/;
+  function inSource(hay, v) {
+    var n = normText(v);
+    if (n.length < 2 || (/^[가-힣\s]+$/.test(n) && n.replace(/\s/g, '').length < 3)) return false;
+    for (var i = hay.indexOf(n); i !== -1; i = hay.indexOf(n, i + 1)) {
+      var before = i > 0 ? hay.charAt(i - 1) : ' ', after = hay.charAt(i + n.length) || ' ';
+      if (LATIN.test(n.charAt(0)) && LATIN.test(before)) continue;           // 단어 중간에서 시작하면 불일치
+      if (LATIN.test(n.charAt(n.length - 1)) && LATIN.test(after)) continue;  // 단어 중간에서 끝나면 불일치
+      return true;
+    }
+    return false;
+  }
+  // 값 전체가 있거나, "영어 (뜻)" 꼴이면 영어와 뜻이 각각 있어야 일치
+  function valueOk(hay, v) {
+    if (inSource(hay, v)) return true;
+    var m = /^(.+?)\s*\(([^()]+)\)\s*$/.exec(v);
+    return !!m && inSource(hay, m[1]) && inSource(hay, m[2]);
+  }
+  function partsOk(hay, v, sep) { var ps = v.split(sep).filter(function (x) { return x.trim() && !/^[0-9a-z]$/i.test(x.trim()); }); return ps.length > 0 && ps.every(function (x) { return valueOk(hay, x.trim()); }); }  // 한 글자 조각(Day 1의 1, Day C의 C)은 개인정보가 될 수 없어 건너뜀
+  function verifyFields(hay, f) {
+    var r = { stage: '', book: '', keys: [], words: [] };
+    if (f.stage && partsOk(hay, f.stage, /[\s\/·]+/)) r.stage = f.stage;   // 학년·주·일 조각이 각각 페이지에 있어야 함
+    if (f.book && partsOk(hay, f.book, /\s+\|\s+/)) r.book = f.book;
+    r.keys = f.keys.filter(function (k) { return valueOk(hay, k.text); });
+    r.words = f.words.filter(function (w) { return valueOk(hay, w); });
+    return r;
+  }
+  function fetchSource(p) {
+    if (typeof p !== 'string' || !/^\/[A-Za-z0-9_\-\/.]{1,200}$/.test(p) || p.indexOf('..') !== -1 || p.indexOf('//') !== -1) return Promise.resolve('');
+    var urls = [p]; if (!/\.html$/i.test(p) && !/\/$/.test(p)) urls.push(p + '.html');
+    function one(i) {
+      if (i >= urls.length) return Promise.resolve('');
+      return fetch(urls[i], { credentials: 'same-origin', cache: 'force-cache' }).then(function (r) {
+        var same = false; try { same = new URL(r.url, location.href).origin === location.origin; } catch (e) {}
+        if (!r.ok || !same || !/text\/html/i.test(r.headers.get('content-type') || '')) return one(i + 1);
+        return r.text();
+      }, function () { return one(i + 1); });
+    }
+    var timeout = new Promise(function (res) { setTimeout(function () { res(''); }, 5000); });
+    return Promise.race([one(0), timeout]);
+  }
+  function verifyHandoff(h) {
+    if (!h.pending) return Promise.resolve(h);
+    return fetchSource(h.p).then(function (html) {
+      if (!html) return { text: '', dropped: 'unverified' };
+      var v = verifyFields(sourceText(html), h.fields);
+      if (!v.stage && !v.book && !v.keys.length && !v.words.length) return { text: '', dropped: 'unverified' };
+      return { text: lessonText(v), fields: v };
+    }).catch(function () { return { text: '', dropped: 'unverified' }; });
+  }
+
+  // 승인 교재 페이지 목록(approved-lessons.js, 경로 해시). 목록에 없거나 목록 파일이 없으면 수업 정보를 쓰지 않는다.
+  function normPath(p) {
+    p = String(p || '').toLowerCase();
+    if (/\/index\.html$/.test(p)) p = p.slice(0, -10); else if (/\.html$/.test(p)) p = p.slice(0, -5);
+    return p;
+  }
+  function fnv(s, h) { for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h >>> 0; }
+  function pageKey(p) { var n = normPath(p); return ('0000000' + fnv(n, 2166136261).toString(16)).slice(-8) + ('0000000' + fnv(n, 0x5bd1e995).toString(16)).slice(-8); }
+  function isApprovedPage(p) {
+    var A = window.CEC_TUTOR_APPROVED;
+    if (!p || typeof p !== 'string' || !A || !A.keys || !A.keys.length) return false;
+    return A.keys.indexOf(pageKey(p)) !== -1;
+  }
+
+  // 수업 정보 글에서 승인 항목(학습 단계·교재·핵심 문장·단어)만 골라낸다. 그 밖의 줄(줄거리·지시문·인사 등)은 버린다.
+  function splitWords(v) { return v.split(/\s*,\s*(?![^()]*\))/).map(function (w) { return w.trim(); }).filter(function (w) { return w && w.length <= 40; }).slice(0, 12); }
+  function parseLesson(t) {
+    var r = { stage: '', book: '', keys: [], words: [] }, m, list = false;
+    function key(label, text) { if (r.keys.length < 6 && text) r.keys.push({ label: label, text: text.trim().slice(0, 400) }); }
+    t.split(/\r?\n/).forEach(function (line) {
+      var l = line.trim();
+      if ((m = /^📚\s*\[([^\]]{1,60})\]/.exec(l))) r.stage = m[1].trim();
+      else if ((m = /^📖\s*Book:\s*(.{1,120})$/i.exec(l))) r.book = m[1].trim();
+      else if ((m = /^오늘\s+(.{1,120}?)\s*(?:을|를)\s*(?:공부했어|배웠어)/.exec(l))) r.book = m[1].split(/\s+[|│]\s+/).filter(function (x) { return !/^(camp\s*[a-c]2?(\s*시즌\s*\d+)?|cec(\s.*)?)$/i.test(x.trim()); }).join(' | ').replace(/\s+영어$/, '').trim();
+      else if ((m = /^⭐\s*(Key|Day\s*\d)\s*:\s*(.{1,400})$/i.exec(l))) key(/^key$/i.test(m[1]) ? '핵심 문장' : '핵심 문장 (' + m[1].replace(/\s+/, ' ') + ')', m[2]);
+      else if ((m = /^(?:-\s*)?(?:핵심 문장|배운 표현)\s*:\s*(.{1,400})$/.exec(l))) key('핵심 문장', m[1]);
+      else if (/^📚\s*오늘 배운 핵심 표현\s*:?$/.test(l)) { list = true; return; }
+      else if (list && (m = /^\d{1,2}\.\s+(.{1,400})$/.exec(l))) { key('핵심 표현', m[1]); return; }
+      else if ((m = /^(?:📝\s*Words|-\s*표현\/단어|-\s*단어\s*\d*\s*개?|배운 단어)\s*:\s*(.{1,400})$/i.exec(l))) r.words = splitWords(m[1]);
+      list = false;
+    });
+    return r;
+  }
+  // 승인 항목만으로 다시 만든 글(복사·붙여넣기에 쓰는 것은 이것뿐)
+  function lessonText(f) {
+    var out = [];
+    if (f.stage) out.push('학습 단계: ' + f.stage);
+    if (f.book) out.push('교재: ' + f.book);
+    f.keys.forEach(function (k) { out.push(k.label + ': ' + k.text); });
+    if (f.words.length) out.push('단어: ' + f.words.join(', '));
+    return out.join('\n');
+  }
+  function showLesson(t) {
+    if (!t) return;
+    var r = hand.fields || parseLesson(t), dl = $('lessonList'), n = 0;
+    function row(label, value) {
+      var dt = document.createElement('dt'), dd = document.createElement('dd');
+      dt.textContent = label;
+      if (Array.isArray(value)) {
+        var box = document.createElement('div'); box.className = 'chips';
+        value.forEach(function (w) { var c = document.createElement('span'); c.className = 'chip'; c.textContent = w; box.appendChild(c); });
+        dd.appendChild(box);
+      } else dd.textContent = value;
+      dl.appendChild(dt); dl.appendChild(dd); n++;
+    }
+    if (r.stage) row('학습 단계', r.stage);
+    if (r.book) row('교재', r.book);
+    r.keys.forEach(function (k) { row(k.label, k.text); });
+    if (r.words.length) row('단어', r.words);
+    if (!n) { $('lessonRaw').textContent = t.slice(0, 600); $('lessonRaw').hidden = false; }
+    $('lesson').hidden = false;
+  }
+
+  function showCamp(camp, campKey) {
+    $('title').textContent = camp.tutor + ' · ' + camp.label + ' AI 튜터';
+    $('sub').textContent = camp.label + (camp.level ? ' · ' + camp.level : '') + ' 영어회화';
+    if (/^#[0-9a-f]{3,6}$/i.test(camp.color || '')) document.documentElement.style.setProperty('--camp', camp.color);
+    var av = $('avatar');
+    if (camp.avatar && /^\/[\w\/.-]+\.(png|gif|jpe?g|webp|svg)$/i.test(camp.avatar)) {
+      var img = new Image(); img.alt = ''; img.src = camp.avatar;
+      img.onerror = function () { av.textContent = camp.tutor.charAt(0); };
+      av.textContent = ''; av.appendChild(img);
+    } else av.textContent = camp.tutor.charAt(0);
+    $('voice').hidden = false;
+    $('voiceKid').hidden = campKey !== 'a';
+  }
+
+  // 튜터 지침 + 오늘 수업 정보(학생이 프롬프트를 직접 쓰지 않도록 붙여넣을 글 전체를 만든다)
+  function buildGeneral(camp, lesson) {
+    return fetch(camp.instructions, { cache: 'no-cache' }).then(function (r) {
+      if (!r.ok) throw new Error('instructions ' + r.status);
+      return r.text();
+    }).then(function (txt) {
+      var body = txt.split(/\r?\n/).filter(function (l) { return l.indexOf('#!') !== 0; }).join('\n').trim();
+      if (lesson) {
+        body = body.replace(/\{\{TODAY_SUMMARY\}\}/g, '아래 [오늘 수업 정보] 참고')
+                   .replace(/\{\{(LEVEL|WEEK_DAY|EPISODE|BOOK_OR_TOPIC|KEY_SENTENCE|VOCABULARY)\}\}/g, '아래 [오늘 수업 정보]에 있으면 그 내용, 없으면 정보 없음');
+      }
+      return { ok: true, text: body + (lesson ? '\n\n[오늘 수업 정보]\n' + lesson : '') };
+    }).catch(function () { return { ok: false, text: lesson }; });
+  }
+
+  var m = /[?&]camp=([abc])(?![a-z])/i.exec(location.search);
+  if (!CFG || !CFG.camps) { fail('설정 파일을 불러오지 못했습니다.'); return; }
+  if (!m) { fail('캠프 정보(camp=a|b|c)가 없습니다.'); return; }
+  var campKey = m[1].toLowerCase();
+  var camp = CFG.camps[campKey];
+  if (!camp) { fail('캠프 설정이 없습니다.'); return; }
+
+  // 경로는 설정값 그대로. 시각·날짜에 따른 자동 전환 없음('auto'는 legacy로 취급)
+  var route = camp.route === 'auto' ? 'legacy' : camp.route;
+  if (route === 'legacy' && !camp.legacyUrl) route = 'general';
+  if (route === 'plugin' && !camp.pluginUrl) route = 'general';
+  if (route !== 'legacy' && route !== 'plugin') route = 'general';
+  document.documentElement.setAttribute('data-route', route);
+
+  // 수업 페이지가 여는 순간 붙인 1회용 번호(h). 수업 내용이 아니며, 읽은 뒤 주소에서 지운다.
+  var hm = /[?&]h=([0-9a-f]{16})(?![0-9a-z])/i.exec(location.search);
+  if (hm) { try { history.replaceState(null, '', location.pathname + location.search.replace(/[?&]h=[0-9a-f]{16}/i, '').replace(/^&/, '?') + location.hash); } catch (e) {} }
+  // 운영 스위치: CFG.autoLesson === true 일 때만 수업 정보 자동 전달을 쓴다(기본 꺼짐).
+  // 꺼져 있으면 저장된 전달 데이터를 읽지 않고 지우기만 하며, 튜터 지침과 수동 복사 안내만 제공한다.
+  var hand;
+  if (CFG.autoLesson === true) {
+    hand = takeHandoff(campKey, CFG.handoffMaxAgeSec || 120, hm ? hm[1].toLowerCase() : null);
+    if (hand.pending) $('msg').textContent = '오늘 수업 정보를 교재 페이지와 맞춰 보고 있어요…';
+    verifyHandoff(hand).then(function (v) { hand = v; start(); });
+  } else {
+    try { localStorage.removeItem('cecTutorHandoff'); } catch (e) {}
+    hand = { text: '', dropped: 'off' };
+    start();
+  }
+
+  function start() {
+  var lesson = hand.text;
+  var piiNote = hand.dropped === 'pii' ? ' 수업 정보에 개인정보로 보이는 내용(이메일·전화번호 등)이 있어 넘기지 않았어요.' : '';
+  // 수업 정보가 없을 때(직접 접속, 오른쪽 메뉴 '새 탭에서 열기', 승인 목록 밖 페이지 등)의 안전한 수동 경로 안내
+  var noLessonNote = lesson ? '' : hand.dropped === 'off' ?
+    ' 오늘 수업 정보는 자동으로 넘기지 않아요. 튜터 지침을 보낸 뒤, 수업 페이지로 돌아가 그 페이지의 복사 버튼(예: 📋 오늘 문장 복사)을 눌러 같은 대화에 붙여넣기 하세요. 이름·학교·주소·학생 답변은 넣지 마세요.' :
+    ' 오늘 수업 정보는 넘어오지 않았어요. 필요하면 수업 페이지의 AI 튜터 버튼을 다시 누르거나, 수업 페이지의 복사 버튼으로 복사해 ChatGPT에 이어서 붙여넣기 하세요.';
+
+  showCamp(camp, campKey);
+  showLesson(lesson);
+  showGate(campKey);
+
+  if (route === 'legacy' || route === 'plugin') {
+    setupOpen(route === 'legacy' ? camp.legacyUrl : camp.pluginUrl, lesson, false, '오늘 수업 정보 복사');
+    $('msg').textContent = (route === 'legacy' ? '기존 ' : '') + camp.tutor + ' 튜터를 엽니다. 확인 항목에 체크한 뒤 버튼을 누르세요.' +
+      (lesson ? ' 수업 정보가 필요하면 복사 후 튜터 채팅창에 붙여넣기 하세요.' : noLessonNote) + piiNote;
+    if (route === 'legacy') buildGeneral(camp, lesson).then(function (g) { setupFallback(CFG.generalUrl, g.text); });
+    return;
+  }
+
+  // general: 일반 ChatGPT + 튜터 지침(+ 오늘 수업 정보). 주소에는 아무것도 싣지 않는다.
+  buildGeneral(camp, lesson).then(function (g) {
+    if (!g.ok) {
+      setupOpen(CFG.generalUrl, lesson, true, '오늘 수업 정보 복사');
+      $('msg').textContent = '튜터 지침을 불러오지 못했어요. 확인 항목에 체크한 뒤 ChatGPT를 열어 이용하세요. 지침 없이 쓸 때도 연령 조건과 개인정보 금지는 같습니다.' + piiNote;
+      return;
+    }
+    setupOpen(CFG.generalUrl, g.text, true, '지침' + (lesson ? ' + 수업 정보' : '') + ' 복사');
+    $('msg').textContent = '확인 항목에 체크한 뒤 버튼을 누르면 튜터 지침' + (lesson ? '과 오늘 수업 정보가' : '이') +
+      ' 복사되고 ChatGPT가 열려요. ChatGPT 입력창에 붙여넣기(Ctrl+V, 휴대폰은 길게 눌러 붙여넣기) 후 보내세요. 직접 쓸 필요는 없어요.' +
+      (lesson ? '' : noLessonNote) + piiNote;
+  });
+  }
+})();
+</script>
+</body>
+</html>
