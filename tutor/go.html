@@ -7,27 +7,42 @@
 <meta name="referrer" content="no-referrer">
 <title>CEC AI 튜터 연결</title>
 <style>
-  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic",sans-serif;background:#0b1626;color:#eef3fa;display:flex;min-height:100vh;align-items:center;justify-content:center}
-  .card{max-width:560px;width:calc(100% - 32px);background:#13233a;border:1px solid #2b4466;border-radius:16px;padding:24px;box-sizing:border-box;margin:16px 0}
-  h1{font-size:1.25rem;margin:0 0 12px}
-  p,li{line-height:1.6;margin:8px 0}
-  ul{padding-left:20px;margin:6px 0}
-  .muted{color:#a9bbd3;font-size:.9rem}
-  .warn{background:#3a2a10;border:1px solid #8a6420;border-radius:10px;padding:12px;margin:12px 0}
-  .btn,button{display:inline-block;font:inherit;border:0;border-radius:10px;padding:12px 16px;margin:6px 6px 0 0;cursor:pointer;background:#2f7cf6;color:#fff;text-decoration:none}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic",sans-serif;background:#0b1626;color:#eef3fa;display:flex;min-height:100vh;min-height:100dvh;align-items:center;justify-content:center;-webkit-text-size-adjust:100%}
+  .card{max-width:440px;width:calc(100% - 24px);background:#13233a;border:1px solid #2b4466;border-radius:18px;padding:20px 18px 14px;box-sizing:border-box;margin:12px 0}
+  h1{font-size:1.3rem;margin:0}
+  p,li{line-height:1.55;margin:6px 0}
+  ul,ol{padding-left:20px;margin:6px 0}
+  .muted{color:#a9bbd3;font-size:.88rem}
+  .warn{background:#3a2a10;border:1px solid #8a6420;border-radius:10px;padding:10px 12px;margin:10px 0;font-size:.9rem}
+  .btn,button{display:inline-block;font:inherit;border:0;border-radius:10px;padding:10px 14px;margin:6px 6px 0 0;cursor:pointer;background:#2f7cf6;color:#fff;text-decoration:none}
+  [hidden]{display:none!important}
   .secondary{background:#2b4466}
+  .small{font-size:.85rem;padding:8px 12px}
   button[aria-disabled=true],button:disabled{opacity:.45;cursor:not-allowed}
-  label{display:flex;gap:8px;align-items:flex-start;margin:10px 0}
-  textarea{width:100%;box-sizing:border-box;min-height:160px;background:#0b1626;color:#eef3fa;border:1px solid #2b4466;border-radius:8px;padding:8px;font:inherit;font-size:.85rem}
-  #status{margin-top:12px}
+  label{display:flex;gap:10px;align-items:flex-start;margin:0;padding:10px 12px;background:#0f1d31;border:1px solid #2b4466;border-radius:10px;font-size:.93rem;line-height:1.45;cursor:pointer}
+  label+label{margin-top:8px}
+  label input{width:22px;height:22px;flex:0 0 22px;margin:0;accent-color:var(--camp)}
+  textarea{width:100%;box-sizing:border-box;min-height:140px;background:#0b1626;color:#eef3fa;border:1px solid #2b4466;border-radius:8px;padding:8px;font:inherit;font-size:.85rem}
+  #status{margin:8px 0 0;min-height:0}
+  #status:empty{display:none}
   :root{--camp:#2f7cf6}
   .card{border-top:6px solid var(--camp)}
   #openBtn,#fallbackBtn{background:var(--camp)}
-  .hero{display:flex;gap:14px;align-items:center;margin:0 0 8px}
-  .avatar{width:64px;height:64px;border-radius:50%;flex:0 0 64px;background:var(--camp);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.6rem;color:#fff;overflow:hidden}
+  #openBtn{display:block;width:100%;margin:14px 0 0;padding:16px;font-size:1.2rem;font-weight:700;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+  .hero{display:flex;gap:14px;align-items:center;margin:0 0 10px}
+  .avatar{width:76px;height:76px;border-radius:50%;flex:0 0 76px;background:var(--camp);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:2rem;color:#fff;overflow:hidden;border:3px solid var(--camp)}
   .avatar img{width:100%;height:100%;object-fit:contain;background:#fff}
-  .hero h1{margin:0}
-  .hero .sub{color:#a9bbd3;font-size:.9rem}
+  .hero .sub{color:#a9bbd3;font-size:.9rem;margin-top:2px}
+  .agechip{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:999px;background:#3a2a10;border:1px solid #8a6420;color:#ffd58a;font-size:.8rem}
+  #msg{margin:4px 0 10px}
+  .tips{margin:10px 0 0;padding:0;list-style:none;font-size:.85rem;color:#a9bbd3}
+  .tips li{margin:4px 0}
+  .copyrow{display:flex;gap:8px;flex-wrap:wrap}
+  details{margin-top:10px;border-top:1px solid #2b4466;padding-top:8px}
+  summary{cursor:pointer;color:#cfe0f5;font-size:.92rem;padding:4px 0;list-style-position:inside}
+  details[open] summary{margin-bottom:4px}
+  details .warn{margin:8px 0}
+  @media (max-height:700px){.card{padding:16px 14px 10px}.avatar{width:60px;height:60px;flex-basis:60px;font-size:1.6rem}#openBtn{padding:14px}}
   .lesson{background:#0f1d31;border:1px solid var(--camp);border-radius:12px;padding:12px 14px;margin:12px 0}
   .lesson h2{font-size:1rem;margin:0 0 6px}
   .lesson dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px}
@@ -45,7 +60,7 @@
 <main class="card" id="card">
   <div class="hero">
     <div class="avatar" id="avatar" aria-hidden="true">AI</div>
-    <div><h1 id="title">CEC AI 튜터 연결</h1><div class="sub" id="sub"></div></div>
+    <div><h1 id="title">CEC AI 튜터 연결</h1><div class="sub" id="sub"></div><span class="agechip" id="ageChip" hidden></span></div>
   </div>
   <p id="msg" class="muted">연결 정보를 확인하고 있어요.</p>
   <section class="lesson" id="lesson" hidden>
@@ -63,39 +78,57 @@
       <li>Camp C (Vix) · <strong>만 18세 이상</strong> 성인 학습자용입니다.</li>
     </ul>
   </div>
-  <p id="account" class="muted">ChatGPT 계정(무료 또는 유료)은 이용자가 직접 준비합니다. ChatGPT 유료 구독료는 이용자 부담이며 CEC가 부담하지 않습니다. CEC 수업 이용은 기존 CEC 회원 조건을 따릅니다.</p>
-  <div id="ageCamp" class="warn" hidden>
-    <p id="ageText"></p>
-  </div>
   <div id="gate" hidden>
     <label><input type="checkbox" id="ageOk"> <span id="ageLabel"></span></label>
     <label><input type="checkbox" id="privacyOk"> <span>이름·학교·주소·전화번호·이메일 같은 <strong>개인정보를 입력하거나 말하지 않습니다.</strong></span></label>
   </div>
 
   <div id="actions" hidden>
-    <button id="openBtn" type="button" aria-disabled="true">ChatGPT 열기</button>
-    <button id="copyBtn" class="secondary" type="button" hidden>복사하기</button>
-    <button id="manualBtn" class="secondary" type="button" hidden>직접 복사하기</button>
-    <div id="fallback" hidden>
-      <p class="muted">기존 튜터가 열리지 않거나 이용할 수 없다고 나오면 아래 버튼을 누르세요. 튜터 지침과 오늘 수업 정보가 복사되고 일반 ChatGPT가 열려요. 입력창에 붙여넣기만 하면 돼요(직접 쓸 필요 없음).</p>
-      <button id="fallbackBtn" type="button" aria-disabled="true">일반 ChatGPT로 이용하기</button>
+    <button id="openBtn" type="button" aria-disabled="true">🎙️ 영어회화 시작!</button>
+    <ul class="tips" id="tips">
+      <li>🎙️ ChatGPT가 첫 답을 하면 <strong>음성(Voice)</strong> 버튼을 눌러 말로 대화해요.</li>
+      <li id="tipCopy" hidden>📋 오늘 문장은 수업 페이지의 <strong>복사 버튼</strong>으로 복사해 대화에 붙여넣어요.</li>
+    </ul>
+    <div class="copyrow">
+      <button id="copyBtn" class="secondary small" type="button" hidden>복사하기</button>
     </div>
   </div>
   <div id="manual" hidden>
     <p class="muted" id="manualMsg">아래 글을 모두 선택해 복사(Ctrl+C, 휴대폰은 길게 눌러 '복사')한 뒤, ChatGPT 입력창에 붙여넣기 하세요.</p>
     <textarea id="manualText" readonly></textarea>
-    <button id="selectBtn" class="secondary" type="button">전체 선택</button>
-  </div>
-  <div id="voice" class="muted" hidden>
-    <p><strong>음성(Voice)으로 대화하기</strong></p>
-    <ol>
-      <li>ChatGPT가 첫 답을 하면 입력창 오른쪽의 음성(Voice) 버튼을 눌러 말로 대화해요.</li>
-      <li>무료 계정은 음성 사용량에 하루 한도가 있어요. 한도가 끝나면 글로 이어가면 돼요.</li>
-      <li>말할 때도 이름·학교·주소·전화번호 같은 개인정보는 말하지 않아요.</li>
-      <li id="voiceKid" hidden>Camp A: 보호자(수업 중에는 교사)가 기기를 조작하고, 학생은 옆에서 함께 듣고 말해요.</li>
-    </ol>
+    <button id="selectBtn" class="secondary small" type="button">전체 선택</button>
   </div>
   <p id="status" class="muted" role="status"></p>
+
+  <details id="trouble" hidden>
+    <summary>연결이 안 되나요?</summary>
+    <ul class="tips">
+      <li>ChatGPT에 로그인되어 있는지 확인한 뒤 버튼을 다시 눌러 보세요.</li>
+    </ul>
+    <div id="fallback" hidden>
+      <p class="muted" id="fallbackMsg">기존 튜터가 열리지 않거나 이용할 수 없다고 나오면 아래 버튼을 누르세요. 튜터 지침이 복사되고 일반 ChatGPT가 열려요. 입력창에 붙여넣기만 하면 돼요(직접 쓸 필요 없음).</p>
+      <button id="fallbackBtn" type="button" aria-disabled="true">일반 ChatGPT로 이용하기</button>
+    </div>
+    <button id="manualBtn" class="secondary small" type="button" hidden>직접 복사하기</button>
+  </details>
+
+  <details id="guide">
+    <summary>상세 이용 안내</summary>
+    <div id="ageCamp" class="warn" hidden>
+      <p id="ageText"></p>
+    </div>
+    <p id="account" class="muted">ChatGPT 계정(무료 또는 유료)은 이용자가 직접 준비합니다. ChatGPT 유료 구독료는 이용자 부담이며 CEC가 부담하지 않습니다. CEC 수업 이용은 기존 CEC 회원 조건을 따릅니다.</p>
+    <p class="muted" id="lessonNote"></p>
+    <div id="voice" class="muted" hidden>
+      <p><strong>음성(Voice)으로 대화하기</strong></p>
+      <ol>
+        <li>ChatGPT가 첫 답을 하면 입력창 오른쪽의 음성(Voice) 버튼을 눌러 말로 대화해요.</li>
+        <li>무료 계정은 음성 사용량에 하루 한도가 있어요. 한도가 끝나면 글로 이어가면 돼요.</li>
+        <li>말할 때도 이름·학교·주소·전화번호 같은 개인정보는 말하지 않아요.</li>
+        <li id="voiceKid" hidden>Camp A: 보호자(수업 중에는 교사)가 기기를 조작하고, 학생은 옆에서 함께 듣고 말해요.</li>
+      </ol>
+    </div>
+  </details>
 </main>
 <script>
 (function () {
@@ -105,11 +138,11 @@
 
   var AGE = {
     a: { text: 'Camp A (Robo)는 초등 과정입니다. 어린이는 보호자 본인의 ChatGPT 계정을 이용합니다. 만 13세 미만 학생은 ChatGPT를 직접 사용하지 않고, 보호자(수업 중에는 교사)가 직접 입력·대화하며 학생은 옆에서 함께 듣고 말합니다.',
-         label: '보호자 본인 계정으로, 보호자(또는 교사)가 직접 ChatGPT를 사용합니다.' },
+         label: '보호자 본인 계정으로, 보호자(또는 교사)가 직접 ChatGPT를 사용합니다.', chip: '👪 초등 · 보호자가 직접 사용' },
     b: { text: 'Camp B (Rex)는 만 13세 이상 학생용입니다. 만 18세 미만은 보호자 동의가 있어야 합니다. 만 13세 미만이면 보호자 또는 교사가 직접 사용해 주세요.',
-         label: '만 13세 이상이며 (만 18세 미만이면) 보호자 동의를 받았습니다. 또는 보호자·교사가 직접 사용합니다.' },
+         label: '만 13세 이상이며 (만 18세 미만이면) 보호자 동의를 받았습니다. 또는 보호자·교사가 직접 사용합니다.', chip: '🧑‍🎓 만 13세 이상 · 18세 미만은 보호자 동의' },
     c: { text: 'Camp C (Vix)는 만 18세 이상 성인 학습자용입니다. 만 18세 미만은 이용하지 않습니다.',
-         label: '만 18세 이상입니다.' },
+         label: '만 18세 이상입니다.', chip: '🔞 만 18세 이상 성인' },
     none: { label: '위 연령별 이용 조건을 지킵니다.' }
   };
 
@@ -144,7 +177,10 @@
   }
   function showGate(key) {
     var a = AGE[key] || AGE.none;
-    if (AGE[key]) { $('ageAll').hidden = true; $('ageCamp').hidden = false; $('ageText').textContent = a.text; }
+    if (AGE[key]) {
+      $('ageAll').hidden = true; $('ageCamp').hidden = false; $('ageText').textContent = a.text;
+      $('ageChip').textContent = a.chip; $('ageChip').hidden = false;
+    }
     $('ageLabel').textContent = a.label;
     $('gate').hidden = false;
     $('ageOk').onchange = refreshGate; $('privacyOk').onchange = refreshGate;
@@ -178,7 +214,7 @@
   function copyFailed(key) {
     state.p[key].manual = true;
     showManual(key, '자동 복사가 되지 않았어요. 아래 글을 모두 선택해 직접 복사한 뒤, 같은 버튼을 다시 누르세요.');
-    $(BTN[key]).textContent = '복사했어요 · ChatGPT 열기';
+    $(BTN[key]).textContent = key === 'main' ? '복사했어요 · 🎙️ 영어회화 시작!' : '복사했어요 · 일반 ChatGPT 열기';
   }
   $('copyBtn').onclick = function () {
     if (!gateOk()) return;
@@ -207,16 +243,22 @@
     var p = state.p.main;
     p.text = payload || ''; p.needCopy = !!(needCopy && p.text); p.manual = false;
     $('openBtn').setAttribute('data-url', url);
-    $('openBtn').textContent = p.needCopy ? '복사하고 ChatGPT 열기' : 'ChatGPT 열기';
-    if (p.text) { $('copyBtn').hidden = false; $('copyBtn').textContent = copyLabel; $('manualBtn').hidden = false; }
+    $('openBtn').textContent = '🎙️ 영어회화 시작!';
+    if (p.text) { $('copyBtn').hidden = false; $('copyBtn').textContent = '📋 ' + copyLabel; $('manualBtn').hidden = false; }
     $('actions').hidden = false;
+    $('trouble').hidden = false;
     refreshGate();
   }
-  function setupFallback(url, payload) {
+  // F10: 대체 경로 안내는 실제로 복사되는 것(튜터 지침·오늘 수업 정보)만 말한다
+  function setupFallback(url, payload, hasInstr, hasLesson) {
     var p = state.p.fb;
     p.text = payload || ''; p.needCopy = !!p.text; p.manual = false;
     $('fallbackBtn').setAttribute('data-url', url);
+    var what = hasInstr && hasLesson ? '튜터 지침과 오늘 수업 정보가' : hasInstr ? '튜터 지침이' : hasLesson ? '오늘 수업 정보가' : '';
+    $('fallbackMsg').textContent = '기존 튜터가 열리지 않거나 이용할 수 없다고 나오면 아래 버튼을 누르세요. ' +
+      (p.text && what ? what + ' 복사되고 일반 ChatGPT가 열려요. 입력창에 붙여넣기만 하면 돼요(직접 쓸 필요 없음).' : '일반 ChatGPT가 열려요.');
     $('fallback').hidden = false;
+    $('trouble').hidden = false;
     refreshGate();
   }
 
@@ -377,8 +419,8 @@
   }
 
   function showCamp(camp, campKey) {
-    $('title').textContent = camp.tutor + ' · ' + camp.label + ' AI 튜터';
-    $('sub').textContent = camp.label + (camp.level ? ' · ' + camp.level : '') + ' 영어회화';
+    $('title').textContent = camp.tutor + ' 선생님과 영어회화';
+    $('sub').textContent = camp.label + (camp.level ? ' · ' + camp.level : '') + ' AI 튜터';
     if (/^#[0-9a-f]{3,6}$/i.test(camp.color || '')) document.documentElement.style.setProperty('--camp', camp.color);
     var av = $('avatar');
     if (camp.avatar && /^\/[\w\/.-]+\.(png|gif|jpe?g|webp|svg)$/i.test(camp.avatar)) {
@@ -440,8 +482,11 @@
   var piiNote = hand.dropped === 'pii' ? ' 수업 정보에 개인정보로 보이는 내용(이메일·전화번호 등)이 있어 넘기지 않았어요.' : '';
   // 수업 정보가 없을 때(직접 접속, 오른쪽 메뉴 '새 탭에서 열기', 승인 목록 밖 페이지 등)의 안전한 수동 경로 안내
   var noLessonNote = lesson ? '' : hand.dropped === 'off' ?
-    ' 오늘 수업 정보는 자동으로 넘기지 않아요. 튜터 지침을 보낸 뒤, 수업 페이지로 돌아가 그 페이지의 복사 버튼(예: 📋 오늘 문장 복사)을 눌러 같은 대화에 붙여넣기 하세요. 이름·학교·주소·학생 답변은 넣지 마세요.' :
-    ' 오늘 수업 정보는 넘어오지 않았어요. 필요하면 수업 페이지의 AI 튜터 버튼을 다시 누르거나, 수업 페이지의 복사 버튼으로 복사해 ChatGPT에 이어서 붙여넣기 하세요.';
+    '오늘 수업 정보는 자동으로 넘기지 않아요. 튜터와 대화를 시작한 뒤, 수업 페이지로 돌아가 그 페이지의 복사 버튼(예: 📋 오늘 문장 복사)을 눌러 같은 대화에 붙여넣기 하세요. 이름·학교·주소·학생 답변은 넣지 마세요.' :
+    '오늘 수업 정보는 넘어오지 않았어요. 필요하면 수업 페이지의 AI 튜터 버튼을 다시 누르거나, 수업 페이지의 복사 버튼으로 복사해 ChatGPT에 이어서 붙여넣기 하세요.';
+  // 긴 설명은 '상세 이용 안내'로, 화면에는 짧은 안내만
+  $('lessonNote').textContent = noLessonNote;
+  $('tipCopy').hidden = !!lesson;
 
   showCamp(camp, campKey);
   showLesson(lesson);
@@ -449,9 +494,9 @@
 
   if (route === 'legacy' || route === 'plugin') {
     setupOpen(route === 'legacy' ? camp.legacyUrl : camp.pluginUrl, lesson, false, '오늘 수업 정보 복사');
-    $('msg').textContent = (route === 'legacy' ? '기존 ' : '') + camp.tutor + ' 튜터를 엽니다. 확인 항목에 체크한 뒤 버튼을 누르세요.' +
-      (lesson ? ' 수업 정보가 필요하면 복사 후 튜터 채팅창에 붙여넣기 하세요.' : noLessonNote) + piiNote;
-    if (route === 'legacy') buildGeneral(camp, lesson).then(function (g) { setupFallback(CFG.generalUrl, g.text); });
+    $('msg').textContent = '확인 2개에 체크하고 버튼을 누르면 ' + (route === 'legacy' ? '기존 ' : '') + camp.tutor + ' 튜터가 열려요.' +
+      (lesson ? ' 수업 정보는 복사해 대화에 붙여넣으세요.' : '') + piiNote;
+    if (route === 'legacy') buildGeneral(camp, lesson).then(function (g) { setupFallback(CFG.generalUrl, g.text, g.ok, !!lesson); });
     return;
   }
 
@@ -459,13 +504,12 @@
   buildGeneral(camp, lesson).then(function (g) {
     if (!g.ok) {
       setupOpen(CFG.generalUrl, lesson, true, '오늘 수업 정보 복사');
-      $('msg').textContent = '튜터 지침을 불러오지 못했어요. 확인 항목에 체크한 뒤 ChatGPT를 열어 이용하세요. 지침 없이 쓸 때도 연령 조건과 개인정보 금지는 같습니다.' + piiNote;
+      $('msg').textContent = '튜터 지침을 불러오지 못했어요. 확인 2개에 체크한 뒤 ChatGPT를 열어 이용하세요. 지침 없이 쓸 때도 연령 조건과 개인정보 금지는 같습니다.' + piiNote;
       return;
     }
     setupOpen(CFG.generalUrl, g.text, true, '지침' + (lesson ? ' + 수업 정보' : '') + ' 복사');
-    $('msg').textContent = '확인 항목에 체크한 뒤 버튼을 누르면 튜터 지침' + (lesson ? '과 오늘 수업 정보가' : '이') +
-      ' 복사되고 ChatGPT가 열려요. ChatGPT 입력창에 붙여넣기(Ctrl+V, 휴대폰은 길게 눌러 붙여넣기) 후 보내세요. 직접 쓸 필요는 없어요.' +
-      (lesson ? '' : noLessonNote) + piiNote;
+    $('msg').textContent = '확인 2개에 체크하고 버튼을 누르면 ' + camp.tutor + ' 튜터 지침' + (lesson ? '과 오늘 수업 정보가' : '이') +
+      ' 복사되고 ChatGPT가 열려요. 입력창에 붙여넣고 보내세요.' + piiNote;
   });
   }
 })();
