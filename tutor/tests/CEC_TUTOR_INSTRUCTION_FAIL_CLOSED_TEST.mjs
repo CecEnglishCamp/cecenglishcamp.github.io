@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-const html = fs.readFileSync(new URL('./tutor/go.html', import.meta.url), 'utf8');
+const html = fs.readFileSync(new URL('../go.html', import.meta.url), 'utf8');
 const inline = html.match(/<script>\s*([\s\S]*?)<\/script>\s*<\/body>/);
 assert.ok(inline, 'inline tutor controller exists');
 new vm.Script(inline[1]);
@@ -57,6 +57,12 @@ assert.equal(empty.text, '');
 console.log('PASS: empty/metadata-only instructions are rejected');
 
 const copySource = functionSource('copyText', '\n  function copyFailed');
+const copySuccess = vm.runInNewContext('(' + copySource + ')', {
+  navigator: { clipboard: { writeText: async () => true } }
+});
+assert.equal(await copySuccess('Robo safety prompt'), true);
+console.log('PASS: successful clipboard write reports success');
+
 const copyDeniedContext = { navigator: { clipboard: { writeText: () => Promise.reject(new Error('denied')) } } };
 const copyDenied = vm.runInNewContext('(' + copySource + ')', copyDeniedContext);
 assert.equal(await copyDenied('Robo safety prompt'), false);
@@ -107,6 +113,16 @@ const failStart = html.slice(html.indexOf('function fail(text)'), html.indexOf('
 assert.ok(!failStart.includes('setupOpen('));
 assert.ok(!failStart.includes('setupFallback('));
 console.log('PASS: missing tutor configuration does not open bare ChatGPT');
+
+const legacyStart = html.indexOf("if (route === 'legacy' || route === 'plugin')");
+const legacyEnd = html.indexOf('// general: 일반 ChatGPT', legacyStart);
+const legacyBlock = html.slice(legacyStart, legacyEnd);
+const legacyGuard = legacyBlock.indexOf('if (!g.ok || !g.text || !g.text.trim())');
+const legacyReturn = legacyBlock.indexOf('return;', legacyGuard);
+const legacyFallback = legacyBlock.indexOf('setupFallback(CFG.generalUrl');
+assert.ok(legacyGuard >= 0 && legacyReturn > legacyGuard && legacyFallback > legacyReturn);
+assert.ok(legacyBlock.includes('일반 ChatGPT 연결은 지침을 불러오지 못해 사용할 수 없어요.'));
+console.log('PASS: failed instruction fetch blocks the legacy route general fallback');
 
 console.log('PASS: P0-A isolated instruction, clipboard, fail-closed checks');
 
