@@ -228,7 +228,7 @@
   function copyFailed(key) {
     state.p[key].manual = true;
     showManual(key, '자동 복사가 되지 않았어요. 아래 글을 모두 선택해 직접 복사한 뒤, 같은 버튼을 다시 누르세요.');
-    $(BTN[key]).textContent = key === 'main' ? '복사했어요 · 🎙️ 영어회화 시작!' : '복사했어요 · 일반 ChatGPT 열기';
+    $(BTN[key]).textContent = key === 'main' ? '직접 복사한 뒤 · 🎙️ 영어회화 시작!' : '직접 복사한 뒤 · 일반 ChatGPT 열기';
   }
   $('copyBtn').onclick = function () {
     if (!gateOk()) return;
@@ -278,12 +278,12 @@
 
   function fail(text) {
     $('title').textContent = 'AI 튜터 연결 오류';
-    $('msg').textContent = text + ' 아래 연령별 이용 조건을 지키는 경우에만 일반 ChatGPT를 열어 이용하세요.';
+    $('msg').textContent = text + ' 안전한 튜터 연결 정보를 확인하지 못해 ChatGPT를 열지 않았어요. 새로고침 후 다시 시도해 주세요.';
     $('msg').hidden = false;
-    $('ageAll').hidden = false;
-    showGate(null);
-    setupOpen((CFG && CFG.generalUrl) || 'https://chatgpt.com/', '', false, '');
-    setupFallback((CFG && CFG.generalUrl) || 'https://chatgpt.com/', '', false, false);
+    $('gate').hidden = true;
+    $('actions').hidden = true;
+    $('fallback').hidden = true;
+    $('trouble').hidden = false;
     $('trouble').open = true;
   }
 
@@ -464,12 +464,13 @@
       return r.text();
     }).then(function (txt) {
       var body = txt.split(/\r?\n/).filter(function (l) { return l.indexOf('#!') !== 0; }).join('\n').trim();
+      if (!body) throw new Error('instructions empty');
       if (lesson) {
         body = body.replace(/\{\{TODAY_SUMMARY\}\}/g, '아래 [오늘 수업 정보] 참고')
                    .replace(/\{\{(LEVEL|WEEK_DAY|EPISODE|BOOK_OR_TOPIC|KEY_SENTENCE|VOCABULARY)\}\}/g, '아래 [오늘 수업 정보]에 있으면 그 내용, 없으면 정보 없음');
       }
       return { ok: true, text: body + (lesson ? '\n\n[오늘 수업 정보]\n' + lesson : '') };
-    }).catch(function () { return { ok: false, text: lesson }; });
+    }).catch(function () { return { ok: false, text: '' }; });
   }
 
   var m = /[?&]camp=([abc])(?![a-z])/i.exec(location.search);
@@ -521,16 +522,25 @@
     setupOpen(route === 'legacy' ? camp.legacyUrl : camp.pluginUrl, lesson, false, '오늘 수업 정보 복사');
     $('msg').textContent = '확인 2개에 체크하고 버튼을 누르면 ' + (route === 'legacy' ? '기존 ' : '') + camp.tutor + ' 튜터가 열려요.' +
       (lesson ? ' 수업 정보는 복사해 대화에 붙여넣으세요.' : '') + piiNote;
-    if (route === 'legacy') buildGeneral(camp, lesson).then(function (g) { setupFallback(CFG.generalUrl, g.text, g.ok, !!lesson); });
+    if (route === 'legacy') buildGeneral(camp, lesson).then(function (g) {
+      if (!g.ok || !g.text || !g.text.trim()) {
+        $('fallback').hidden = true;
+        $('fallbackMsg').textContent = '튜터 지침을 불러오지 못해 일반 ChatGPT 연결을 열지 않았어요. 기존 튜터를 계속 이용하거나 새로고침 후 다시 시도해 주세요.';
+        return;
+      }
+      setupFallback(CFG.generalUrl, g.text, true, !!lesson);
+    });
     return;
   }
 
   // general: 일반 ChatGPT + 튜터 지침(+ 오늘 수업 정보). 주소에는 아무것도 싣지 않는다.
   $('msg').hidden = false;
   buildGeneral(camp, lesson).then(function (g) {
-    if (!g.ok) {
-      setupOpen(CFG.generalUrl, lesson, true, '오늘 수업 정보 복사');
-      $('msg').textContent = '튜터 지침을 불러오지 못했어요. 확인 2개에 체크한 뒤 ChatGPT를 열어 이용하세요. 지침 없이 쓸 때도 연령 조건과 개인정보 금지는 같습니다.' + piiNote;
+    if (!g.ok || !g.text || !g.text.trim()) {
+      $('actions').hidden = true;
+      $('manual').hidden = true;
+      $('fallback').hidden = true;
+      $('msg').textContent = '튜터 지침을 불러오지 못해 ChatGPT를 열지 않았어요. 새로고침 후 다시 시도해 주세요.' + piiNote;
       return;
     }
     setupOpen(CFG.generalUrl, g.text, true, '지침' + (lesson ? ' + 수업 정보' : '') + ' 복사');
