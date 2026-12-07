@@ -7,101 +7,114 @@
 <meta name="referrer" content="no-referrer">
 <title>CEC AI 튜터 연결</title>
 <style>
-  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic",sans-serif;background:#0b1626;color:#eef3fa;display:flex;min-height:100vh;min-height:100dvh;align-items:center;justify-content:center;-webkit-text-size-adjust:100%}
-  .card{max-width:440px;width:calc(100% - 24px);background:#13233a;border:1px solid #2b4466;border-radius:18px;padding:20px 18px 14px;box-sizing:border-box;margin:12px 0}
-  h1{font-size:1.3rem;margin:0}
-  p,li{line-height:1.55;margin:6px 0}
-  ul,ol{padding-left:20px;margin:6px 0}
-  .muted{color:#a9bbd3;font-size:.88rem}
-  .warn{background:#3a2a10;border:1px solid #8a6420;border-radius:10px;padding:10px 12px;margin:10px 0;font-size:.9rem}
-  .btn,button{display:inline-block;font:inherit;border:0;border-radius:10px;padding:10px 14px;margin:6px 6px 0 0;cursor:pointer;background:#2f7cf6;color:#fff;text-decoration:none}
+  :root{--camp:#4d8dff;--ink:#f5f8ff;--muted:#aabbd5;--line:rgba(157,190,238,.24);--panel:rgba(16,31,56,.82)}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:18px 12px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic",sans-serif;color:var(--ink);background:radial-gradient(circle at 18% 8%,rgba(75,128,213,.26),transparent 34%),radial-gradient(circle at 90% 92%,rgba(44,76,145,.28),transparent 38%),linear-gradient(145deg,#071323 0%,#0b1d37 52%,#07111f 100%);-webkit-text-size-adjust:100%}
+  .card{position:relative;isolation:isolate;width:min(100%,760px);margin:0;padding:22px;border:1px solid transparent;border-radius:26px;background:linear-gradient(var(--panel),var(--panel)) padding-box,linear-gradient(145deg,rgba(188,218,255,.68),rgba(74,126,214,.32),rgba(10,22,43,.9)) border-box;box-shadow:0 24px 70px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.08);backdrop-filter:blur(16px);display:grid;grid-template-columns:190px minmax(0,1fr);gap:24px;align-items:center}
+  h1{margin:0;font-size:1.42rem;letter-spacing:-.03em}
+  p,li{line-height:1.5;margin:5px 0}
+  ul,ol{padding-left:19px;margin:6px 0}
+  .muted{color:var(--muted);font-size:.86rem}
+  .warn{margin:10px 0;padding:10px 12px;border:1px solid rgba(255,203,107,.35);border-radius:14px;background:rgba(89,61,18,.42);font-size:.88rem}
+  .btn,button{display:inline-block;margin:6px 6px 0 0;padding:10px 14px;border:0;border-radius:12px;font:inherit;color:#fff;background:#294873;cursor:pointer;transition:transform .16s ease,filter .16s ease}
+  button:hover:not(:disabled){filter:brightness(1.12);transform:translateY(-1px)}
+  button:focus-visible,summary:focus-visible,label:focus-within{outline:2px solid #b9d4ff;outline-offset:2px}
   [hidden]{display:none!important}
-  .secondary{background:#2b4466}
-  .small{font-size:.85rem;padding:8px 12px}
-  button[aria-disabled=true],button:disabled{opacity:.45;cursor:not-allowed}
-  label{display:flex;gap:10px;align-items:flex-start;margin:0;padding:10px 12px;background:#0f1d31;border:1px solid #2b4466;border-radius:10px;font-size:.93rem;line-height:1.45;cursor:pointer}
-  label+label{margin-top:8px}
-  label input{width:22px;height:22px;flex:0 0 22px;margin:0;accent-color:var(--camp)}
-  textarea{width:100%;box-sizing:border-box;min-height:140px;background:#0b1626;color:#eef3fa;border:1px solid #2b4466;border-radius:8px;padding:8px;font:inherit;font-size:.85rem}
-  #status{margin:8px 0 0;min-height:0}
+  .secondary{background:rgba(50,79,122,.78)}
+  .small{padding:8px 11px;font-size:.82rem}
+  button[aria-disabled=true],button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+  label{display:flex;align-items:flex-start;gap:10px;margin:0;padding:10px 12px;border:1px solid var(--line);border-radius:13px;background:rgba(5,17,34,.58);font-size:.9rem;line-height:1.4;cursor:pointer}
+  label+label{margin-top:7px}
+  label input{width:20px;height:20px;flex:0 0 20px;margin:0;accent-color:var(--camp)}
+  textarea{width:100%;min-height:140px;padding:9px;border:1px solid var(--line);border-radius:12px;background:#081426;color:var(--ink);font:inherit;font-size:.84rem}
+  #status{min-height:0;margin:8px 0 0}
   #status:empty{display:none}
-  :root{--camp:#2f7cf6}
-  .card{border-top:6px solid var(--camp)}
-  #openBtn,#fallbackBtn{background:var(--camp)}
-  #openBtn{display:block;width:100%;margin:14px 0 0;padding:16px;font-size:1.2rem;font-weight:700;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
-  .hero{display:flex;gap:14px;align-items:center;margin:0 0 10px}
-  .avatar{width:76px;height:76px;border-radius:50%;flex:0 0 76px;background:var(--camp);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:2rem;color:#fff;overflow:hidden;border:3px solid var(--camp)}
+  #openBtn,#fallbackBtn{background:linear-gradient(135deg,#5a9cff,#326bd4);box-shadow:0 12px 24px rgba(38,91,184,.3)}
+  #openBtn{display:block;width:100%;margin:14px 0 0;padding:15px 14px;border-radius:15px;font-size:1.08rem;font-weight:750;letter-spacing:-.02em;background:linear-gradient(135deg,#35d27f,#159957);box-shadow:0 12px 24px rgba(21,153,87,.28)}
+  .avatar-panel{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;min-height:190px;padding:12px;border:1px solid rgba(157,190,238,.24);border-radius:22px;background:linear-gradient(145deg,rgba(30,58,99,.72),rgba(6,18,36,.64));box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+  .avatar{display:flex;align-items:center;justify-content:center;width:154px;height:154px;overflow:hidden;border:2px solid rgba(186,218,255,.8);border-radius:28px;background:#fff;box-shadow:0 14px 28px rgba(0,0,0,.3);font-size:1.8rem;font-weight:750;color:#fff}
+  :root[data-camp=b] #openBtn{background:linear-gradient(135deg,#0284c7,#0369a1);box-shadow:0 12px 24px rgba(14,165,233,.28)}
+  :root[data-camp=c] #openBtn{background:linear-gradient(135deg,#2563eb,#1d4ed8);box-shadow:0 12px 24px rgba(37,99,235,.28)}
+  .avatar{color:#18324f}
   .avatar img{width:100%;height:100%;object-fit:contain;background:#fff}
-  .hero .sub{color:#a9bbd3;font-size:.9rem;margin-top:2px}
-  .agechip{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:999px;background:#3a2a10;border:1px solid #8a6420;color:#ffd58a;font-size:.8rem}
-  #msg{margin:4px 0 10px}
-  .tips{margin:10px 0 0;padding:0;list-style:none;font-size:.85rem;color:#a9bbd3}
+  .avatar-label{color:#d9e8ff;font-size:.82rem;font-weight:700;letter-spacing:.02em}
+  .content{min-width:0}
+  .hero{display:flex;align-items:center;gap:13px;margin:0 0 8px}
+  .hero .sub{margin-top:3px;color:#bed0e9;font-size:.92rem}
+  .agechip{display:inline-block;margin-top:6px;padding:3px 9px;border:1px solid rgba(157,190,238,.32);border-radius:999px;background:rgba(63,103,165,.35);color:#d8e8ff;font-size:.76rem}
+  #msg{margin:2px 0 10px;color:#d6e4f7}
+  .tips{margin:9px 0 0;padding:0;list-style:none;color:var(--muted);font-size:.82rem}
   .tips li{margin:4px 0}
   .copyrow{display:flex;gap:8px;flex-wrap:wrap}
-  details{margin-top:10px;border-top:1px solid #2b4466;padding-top:8px}
-  summary{cursor:pointer;color:#cfe0f5;font-size:.92rem;padding:4px 0;list-style-position:inside}
+  details{margin-top:9px;padding-top:8px;border-top:1px solid var(--line)}
+  summary{padding:4px 0;color:#d6e6ff;font-size:.87rem;cursor:pointer;list-style-position:inside}
   details[open] summary{margin-bottom:4px}
   details .warn{margin:8px 0}
-  @media (max-height:700px){.card{padding:16px 14px 10px}.avatar{width:60px;height:60px;flex-basis:60px;font-size:1.6rem}#openBtn{padding:14px}}
-  .lesson{background:#0f1d31;border:1px solid var(--camp);border-radius:12px;padding:12px 14px;margin:12px 0}
-  .lesson h2{font-size:1rem;margin:0 0 6px}
-  .lesson dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px}
-  .lesson dt{color:#a9bbd3;font-size:.85rem;white-space:nowrap}
+  .lesson{margin:10px 0;padding:11px 13px;border:1px solid rgba(112,164,246,.5);border-radius:14px;background:rgba(8,24,48,.65)}
+  .lesson h2{margin:0 0 5px;font-size:.96rem}
+  .lesson dl{display:grid;grid-template-columns:auto 1fr;gap:4px 11px;margin:0}
+  .lesson dt{color:var(--muted);font-size:.82rem;white-space:nowrap}
   .lesson dd{margin:0}
-  .chips{display:flex;flex-wrap:wrap;gap:6px}
-  .chip{background:#1d3150;border:1px solid #2b4466;border-radius:999px;padding:2px 10px;font-size:.85rem}
-  .lesson pre{white-space:pre-wrap;margin:0;font:inherit;font-size:.85rem}
-  #voice ol{padding-left:20px;margin:6px 0}
+  .chips{display:flex;flex-wrap:wrap;gap:5px}
+  .chip{padding:2px 9px;border:1px solid var(--line);border-radius:999px;background:rgba(47,78,125,.6);font-size:.82rem}
+  .lesson pre{margin:0;white-space:pre-wrap;font:inherit;font-size:.82rem}
+  #voice ol{padding-left:19px;margin:6px 0}
+  @media (max-width:620px){body{align-items:flex-start;padding:12px 9px}.card{grid-template-columns:1fr;gap:15px;padding:16px 14px 13px;border-radius:22px}.avatar-panel{min-height:0;flex-direction:row;justify-content:flex-start;padding:9px 12px;border-radius:18px}.avatar{width:76px;height:76px;border-radius:18px}.hero{margin-bottom:7px}h1{font-size:1.3rem}#openBtn{margin-top:11px;padding:14px}}
+  @media (max-height:700px) and (min-width:621px){body{align-items:flex-start;padding-top:10px}.card{padding-top:14px}.avatar{width:132px;height:132px}}
 </style>
 <script src="/tutor/tutor-config.js"></script>
 <script src="/tutor/approved-lessons.js"></script>
 </head>
 <body>
 <main class="card" id="card">
-  <div class="hero">
-    <div class="avatar" id="avatar" aria-hidden="true">AI</div>
-    <div><h1 id="title">CEC AI 튜터 연결</h1><div class="sub" id="sub"></div><span class="agechip" id="ageChip" hidden></span></div>
+  <div class="avatar-panel">
+    <div class="avatar" id="avatar" aria-hidden="true"><img src="/assets/images/robo.png" alt="Robo 선생님"></div>
+    <span class="avatar-label" id="avatarLabel">English Tutor</span>
   </div>
-  <p id="msg" class="muted">연결 정보를 확인하고 있어요.</p>
-  <section class="lesson" id="lesson" hidden>
-    <h2>오늘 수업</h2>
-    <dl id="lessonList"></dl>
-    <pre id="lessonRaw" hidden></pre>
-  </section>
-
-  <!-- 연령별 이용 조건: 설정을 못 읽거나 캠프 정보가 없어도 항상 보이는 기본 안내 -->
-  <div id="ageAll" class="warn">
-    <p><strong>연령별 이용 조건</strong></p>
-    <ul>
-      <li>Camp A (Robo) · 어린이: <strong>보호자 본인 계정</strong>을 이용합니다. 만 13세 미만 학생은 ChatGPT를 직접 쓰지 않고, <strong>보호자(수업 중에는 교사)가 직접</strong> 입력·대화합니다.</li>
-      <li>Camp B (Rex) · 만 13세 이상: 만 18세 미만은 <strong>보호자 동의</strong>가 있어야 합니다. 만 13세 미만이면 보호자·교사가 직접 사용합니다.</li>
-      <li>Camp C (Vix) · <strong>만 18세 이상</strong> 성인 학습자용입니다.</li>
-    </ul>
-  </div>
-  <div id="gate" hidden>
-    <label><input type="checkbox" id="ageOk"> <span id="ageLabel"></span></label>
-    <label><input type="checkbox" id="privacyOk"> <span>이름·학교·주소·전화번호·이메일 같은 <strong>개인정보를 입력하거나 말하지 않습니다.</strong></span></label>
-  </div>
-
-  <div id="actions" hidden>
-    <button id="openBtn" type="button" aria-disabled="true">🎙️ 영어회화 시작!</button>
-    <ul class="tips" id="tips">
-      <li>🎙️ ChatGPT가 첫 답을 하면 <strong>음성(Voice)</strong> 버튼을 눌러 말로 대화해요.</li>
-      <li id="tipCopy" hidden>📋 오늘 문장은 수업 페이지의 <strong>복사 버튼</strong>으로 복사해 대화에 붙여넣어요.</li>
-    </ul>
-    <div class="copyrow">
-      <button id="copyBtn" class="secondary small" type="button" hidden>복사하기</button>
+  <section class="content">
+    <div class="hero">
+      <div><h1 id="title">Robo 선생님</h1><div class="sub" id="sub">즐겁게 영어로 이야기해요!</div><span class="agechip" id="ageChip" hidden></span></div>
     </div>
-  </div>
-  <div id="manual" hidden>
+    <p id="msg" class="muted" hidden aria-live="polite">연결 정보를 확인하고 있어요.</p>
+    <section class="lesson" id="lesson" hidden>
+      <h2>오늘 수업</h2>
+      <dl id="lessonList"></dl>
+      <pre id="lessonRaw" hidden></pre>
+    </section>
+
+    <!-- 상세 연령 조건은 이용 안내에 보존하고, 기본 화면은 두 확인 항목만 표시한다. -->
+    <div id="ageAll" class="warn" hidden>
+      <p><strong>연령별 이용 조건</strong></p>
+      <ul>
+        <li>Camp A (Robo) · 어린이: <strong>보호자 본인 계정</strong>을 이용합니다. 만 13세 미만 학생은 ChatGPT를 직접 쓰지 않고, <strong>보호자(수업 중에는 교사)가 직접</strong> 입력·대화합니다.</li>
+        <li>Camp B (Rex) · 만 13세 이상: 만 18세 미만은 <strong>보호자 동의</strong>가 있어야 합니다. 만 13세 미만이면 보호자·교사가 직접 사용합니다.</li>
+        <li>Camp C (Vix) · <strong>만 18세 이상</strong> 성인 학습자용입니다.</li>
+      </ul>
+    </div>
+    <div id="gate" hidden>
+      <label><input type="checkbox" id="ageOk"> <span id="ageLabel"></span></label>
+      <label><input type="checkbox" id="privacyOk"> <span>개인정보를 말하거나 입력하지 않습니다.</span></label>
+    </div>
+
+    <div id="actions" hidden>
+      <button id="openBtn" type="button" aria-disabled="true">🎙️ 영어회화 시작!</button>
+      <ul class="tips" id="tips">
+        <li>ChatGPT가 첫 답을 하면 음성(Voice) 버튼을 눌러 말로 대화해요.</li>
+        <li id="tipCopy" hidden>오늘 문장은 수업 페이지의 복사 버튼으로 복사해 대화에 붙여넣어요.</li>
+      </ul>
+      <div class="copyrow">
+        <button id="copyBtn" class="secondary small" type="button" hidden>복사하기</button>
+      </div>
+    </div>
+    <div id="manual" hidden>
     <p class="muted" id="manualMsg">아래 글을 모두 선택해 복사(Ctrl+C, 휴대폰은 길게 눌러 '복사')한 뒤, ChatGPT 입력창에 붙여넣기 하세요.</p>
     <textarea id="manualText" readonly></textarea>
     <button id="selectBtn" class="secondary small" type="button">전체 선택</button>
   </div>
-  <p id="status" class="muted" role="status"></p>
+    <p id="status" class="muted" role="status"></p>
 
   <details id="trouble" hidden>
-    <summary>연결이 안 되나요?</summary>
+      <summary>도움말</summary>
     <ul class="tips">
       <li>ChatGPT에 로그인되어 있는지 확인한 뒤 버튼을 다시 눌러 보세요.</li>
     </ul>
@@ -112,8 +125,8 @@
     <button id="manualBtn" class="secondary small" type="button" hidden>직접 복사하기</button>
   </details>
 
-  <details id="guide">
-    <summary>상세 이용 안내</summary>
+    <details id="guide">
+    <summary>이용 안내</summary>
     <div id="ageCamp" class="warn" hidden>
       <p id="ageText"></p>
     </div>
@@ -128,7 +141,8 @@
         <li id="voiceKid" hidden>Camp A: 보호자(수업 중에는 교사)가 기기를 조작하고, 학생은 옆에서 함께 듣고 말해요.</li>
       </ol>
     </div>
-  </details>
+    </details>
+  </section>
 </main>
 <script>
 (function () {
@@ -265,8 +279,12 @@
   function fail(text) {
     $('title').textContent = 'AI 튜터 연결 오류';
     $('msg').textContent = text + ' 아래 연령별 이용 조건을 지키는 경우에만 일반 ChatGPT를 열어 이용하세요.';
+    $('msg').hidden = false;
+    $('ageAll').hidden = false;
     showGate(null);
     setupOpen((CFG && CFG.generalUrl) || 'https://chatgpt.com/', '', false, '');
+    setupFallback((CFG && CFG.generalUrl) || 'https://chatgpt.com/', '', false, false);
+    $('trouble').open = true;
   }
 
   // 수업 페이지가 넘긴 수업 정보: 같은 캠프·제한 시간 안의 것만 쓰고, 읽은 즉시 삭제
@@ -419,10 +437,17 @@
   }
 
   function showCamp(camp, campKey) {
-    $('title').textContent = camp.tutor + ' 선생님과 영어회화';
-    $('sub').textContent = camp.label + (camp.level ? ' · ' + camp.level : '') + ' AI 튜터';
+    document.documentElement.setAttribute('data-camp', campKey);
+    if (campKey === 'a') {
+      $('title').textContent = 'Robo 선생님';
+      $('sub').textContent = '즐겁게 영어로 이야기해요!';
+    } else {
+      $('title').textContent = camp.tutor + ' 선생님과 영어회화';
+      $('sub').textContent = camp.label + (camp.level ? ' · ' + camp.level : '') + ' AI 튜터';
+    }
     if (/^#[0-9a-f]{3,6}$/i.test(camp.color || '')) document.documentElement.style.setProperty('--camp', camp.color);
     var av = $('avatar');
+    $('avatarLabel').textContent = camp.tutor + ' English Tutor';
     if (camp.avatar && /^\/[\w\/.-]+\.(png|gif|jpe?g|webp|svg)$/i.test(camp.avatar)) {
       var img = new Image(); img.alt = ''; img.src = camp.avatar;
       img.onerror = function () { av.textContent = camp.tutor.charAt(0); };
@@ -501,6 +526,7 @@
   }
 
   // general: 일반 ChatGPT + 튜터 지침(+ 오늘 수업 정보). 주소에는 아무것도 싣지 않는다.
+  $('msg').hidden = false;
   buildGeneral(camp, lesson).then(function (g) {
     if (!g.ok) {
       setupOpen(CFG.generalUrl, lesson, true, '오늘 수업 정보 복사');
