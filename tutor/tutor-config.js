@@ -19,7 +19,7 @@ window.CEC_TUTOR_CONFIG = {
   handoffMaxAgeSec: 120,
   camps: {
     a: { tutor: 'Robo', label: 'Camp A', level: '초등', color: '#4a7c59', avatar: '/assets/images/robo.png', route: 'legacy', legacyUrl: 'https://chatgpt.com/g/g-69b4931ba6d4819194bb864aed20723b', pluginUrl: '', instructions: '/tutor/instructions/robo.txt' },
-    b: { tutor: 'Rex',  label: 'Camp B', level: '중고등', color: '#0ea5e9', avatar: '', route: 'legacy', legacyUrl: 'https://chatgpt.com/g/g-69b497878a448191b2b2487f4f695166', pluginUrl: '', instructions: '/tutor/instructions/rex.txt' },
-    c: { tutor: 'Vix',  label: 'Camp C', level: '성인', color: '#2563eb', avatar: '', route: 'legacy', legacyUrl: 'https://chatgpt.com/g/g-69b48918e32c81919f5a6c6c6d187df3', pluginUrl: '', instructions: '/tutor/instructions/vix.txt' }
+    b: { tutor: 'Rex',  label: 'Camp B', level: '중고등', color: '#0ea5e9', avatar: '/assets/img/robo_jump.png', route: 'legacy', legacyUrl: 'https://chatgpt.com/g/g-69b497878a448191b2b2487f4f695166', pluginUrl: '', instructions: '/tutor/instructions/rex.txt' },
+    c: { tutor: 'Vix',  label: 'Camp C', level: '성인', color: '#2563eb', avatar: '/assets/img/robo_jump.png', route: 'legacy', legacyUrl: 'https://chatgpt.com/g/g-69b48918e32c81919f5a6c6c6d187df3', pluginUrl: '', instructions: '/tutor/instructions/vix.txt' }
   }
 };
