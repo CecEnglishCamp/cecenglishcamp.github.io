@@ -270,14 +270,18 @@
       (p.text && what ? what + ' 복사되고 일반 ChatGPT가 열려요. 입력창에 붙여넣기만 하면 돼요(직접 쓸 필요 없음).' : '일반 ChatGPT가 열려요.');
     $('fallback').hidden = false;
     $('trouble').hidden = false;
+    $('trouble').open = true;
     refreshGate();
   }
 
   function fail(text) {
     $('title').textContent = 'AI 튜터 연결 오류';
     $('msg').textContent = text + ' 아래 연령별 이용 조건을 지키는 경우에만 일반 ChatGPT를 열어 이용하세요.';
+    $('msg').hidden = false;
     showGate(null);
     setupOpen((CFG && CFG.generalUrl) || 'https://chatgpt.com/', '', false, '');
+    setupFallback((CFG && CFG.generalUrl) || 'https://chatgpt.com/', '', false, false);
+    $('trouble').open = true;
   }
 
   // 수업 페이지가 넘긴 수업 정보: 같은 캠프·제한 시간 안의 것만 쓰고, 읽은 즉시 삭제
@@ -430,8 +434,13 @@
   }
 
   function showCamp(camp, campKey) {
-    $('title').textContent = camp.tutor + ' 선생님과 영어회화';
-    $('sub').textContent = camp.label + (camp.level ? ' · ' + camp.level : '') + ' AI 튜터';
+    if (campKey === 'a') {
+      $('title').textContent = 'Robo 선생님';
+      $('sub').textContent = '즐겁게 영어로 이야기해요!';
+    } else {
+      $('title').textContent = camp.tutor + ' 선생님과 영어회화';
+      $('sub').textContent = camp.label + (camp.level ? ' · ' + camp.level : '') + ' AI 튜터';
+    }
     if (/^#[0-9a-f]{3,6}$/i.test(camp.color || '')) document.documentElement.style.setProperty('--camp', camp.color);
     var av = $('avatar');
     if (camp.avatar && /^\/[\w\/.-]+\.(png|gif|jpe?g|webp|svg)$/i.test(camp.avatar)) {
