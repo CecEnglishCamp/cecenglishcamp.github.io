@@ -2,13 +2,13 @@ import json
 books = [
     ("Peter Rabbit","peter-rabbit",1,4),
     ("Little Red Riding Hood","red-riding-hood",5,8),
-    ("Jack and the Beanstalk","jack-and-the-beanstalk",9,12),
-    ("The Frog Prince","frog-prince",13,16),
-    ("The Elves and the Shoemaker","elves-and-the-shoemaker",17,20),
-    ("Thumbelina","thumbelina",21,24),
-    ("The Emperor's New Clothes","emperors-new-clothes",25,28),
-    ("Lucky Hans","lucky-hans",29,32),
-    ("The Velveteen Rabbit","velveteen-rabbit",33,36),
+    ("Jack and the Beanstalk","jack-and-the-beanstalk",9,13),
+    ("The Frog Prince","frog-prince",14,18),
+    ("The Elves and the Shoemaker","elves-and-the-shoemaker",19,21),
+    ("Thumbelina","thumbelina",22,24),
+    ("The Emperor's New Clothes","emperors-new-clothes",25,27),
+    ("Lucky Hans","lucky-hans",28,31),
+    ("The Velveteen Rabbit","velveteen-rabbit",32,36),
 ]
 def book_for(w):
     for title,slug,a,b in books:
