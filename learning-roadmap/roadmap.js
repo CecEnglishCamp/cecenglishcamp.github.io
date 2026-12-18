@@ -49,7 +49,7 @@
     var nav = document.getElementById("rm-grades");
     nav.innerHTML = "";
     GRADES.forEach(function (g) {
-      var b = el("button", "rm-grade-btn", "Grade " + g);
+      var b = el("button", "rm-grade-btn", "초등 " + g + "학년");
       b.type = "button";
       if (g === cur.grade) b.setAttribute("aria-current", "true");
       b.addEventListener("click", function () { go(g, 1); });
@@ -62,7 +62,7 @@
     nav.innerHTML = "";
     for (var w = 1; w <= WEEKS; w++) {
       (function (w) {
-        var b = el("button", "rm-week-btn", String(w));
+        var b = el("button", "rm-week-btn", w + "주");
         b.type = "button";
         b.setAttribute("aria-label", "Week " + pad(w));
         if (w === cur.week) b.setAttribute("aria-current", "true");
@@ -163,7 +163,17 @@
     var main = document.getElementById("rm-week");
     main.innerHTML = '<p class="rm-loading">불러오는 중…</p>';
     loadManifest(cur.grade)
-      .then(function (m) { renderWeek(m, cur); })
+      .then(function (m) {
+        var active = qs();
+        if (active.grade !== cur.grade || active.week !== cur.week) return;
+        if (cur.grade === 3 && window.renderGrade3Roadmap) {
+          window.renderGrade3Roadmap(m, cur.week, main);
+          if (location.hash) {
+            var target = document.getElementById(location.hash.slice(1));
+            if (target) target.scrollIntoView();
+          }
+        } else renderWeek(m, cur);
+      })
       .catch(function (err) {
         main.innerHTML = "";
         main.appendChild(el("p", "rm-error", "이 학년 로드맵을 불러오지 못했습니다."));
