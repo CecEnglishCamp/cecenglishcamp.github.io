@@ -88,15 +88,20 @@
     var meta = STATUS[item.status] || STATUS.pending;
     var node = el("div", "rm-item is-overview" + (item.status === "ready" ? "" : " is-blocked"));
     node.appendChild(el("span", "rm-item-type", TYPE_LABEL[item.type] || item.type));
-    var title = el("span", "rm-item-title", item.title);
+    var title = el("span", "rm-item-title", item.title.replace(/Day\s*(\d+)\s*종합세트/g, "영어 수업 $1"));
     node.appendChild(title);
-    node.appendChild(el("span", "rm-badge " + meta.badge, meta.text));
+    if (item.status === "ready" && item.url) {
+      var open = el("a", "rm-badge ready sp-open", "수업 열기");
+      open.href = item.url;
+      node.appendChild(open);
+    } else node.appendChild(el("span", "rm-badge " + meta.badge, meta.text));
     return node;
   }
 
   function renderWeek(manifest, cur) {
     var main = document.getElementById("rm-week");
     main.innerHTML = "";
+    delete main.dataset.openReview;
 
     var entry = null;
     for (var i = 0; i < manifest.weeks.length; i++) {
@@ -119,6 +124,7 @@
       if (!items.length) return;
       var done = dayDone(cur.grade, entry.week, dk, items);
       var day = el("div", "rm-day" + (done ? " is-done" : ""));
+      day.dataset.day = dk;
 
       var label = el("p", "rm-day-label", DAY_LABEL[dk][0]);
       label.appendChild(el("span", null, DAY_LABEL[dk][1]));
@@ -156,14 +162,33 @@
       .then(function (json) { cache[grade] = json; return json; });
   }
 
+  var speakingCatalog;
+  function loadSpeakingCatalog() {
+    if (!speakingCatalog) speakingCatalog = fetch("manifests/speaking.json", {cache:"no-cache"})
+      .then(function (response) {
+        if (!response.ok) throw new Error("speaking catalog");
+        return response.json();
+      }).catch(function () { speakingCatalog = null; return {}; });
+    return speakingCatalog;
+  }
+
   function render() {
     var cur = qs();
     renderGrades(cur);
     renderWeeks(cur);
     var main = document.getElementById("rm-week");
     main.innerHTML = '<p class="rm-loading">불러오는 중…</p>';
-    loadManifest(cur.grade)
-      .then(function (m) { renderWeek(m, cur); })
+    Promise.all([loadManifest(cur.grade), loadSpeakingCatalog()])
+      .then(function (result) {
+        var current = qs();
+        if (current.grade !== cur.grade || current.week !== cur.week) return;
+        renderWeek(result[0], cur);
+        if (window.CECRoadmapSpeaking && main.querySelector(".rm-days")) {
+          window.CECRoadmapSpeaking.render(result[0], cur, result[1], main);
+          var anchor = document.getElementById(location.hash.slice(1));
+          if (anchor) anchor.scrollIntoView();
+        }
+      })
       .catch(function (err) {
         main.innerHTML = "";
         main.appendChild(el("p", "rm-error", "이 학년 로드맵을 불러오지 못했습니다."));

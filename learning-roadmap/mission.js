@@ -127,8 +127,17 @@
       row.appendChild(check);
 
       var body = el("div", "mi-item-body");
-      body.appendChild(el("span", "mi-item-type", TYPE_LABEL[it.type] || it.type));
-      body.appendChild(el("span", "mi-item-title", it.title));
+      var studentLabels = { "camp-a": "영어 수업" };
+      if (studentLabels[it.type]) {
+        var lessonNo = { monday: 1, wednesday: 2, friday: 3 }[pm.day];
+        var label = studentLabels[it.type];
+        if (it.type === "camp-a" && lessonNo) label += " " + lessonNo;
+        body.appendChild(el("span", "mi-item-title", label));
+        check.setAttribute("aria-label", label);
+      } else {
+        body.appendChild(el("span", "mi-item-type", TYPE_LABEL[it.type] || it.type));
+        body.appendChild(el("span", "mi-item-title", it.title));
+      }
       row.appendChild(body);
 
       if (isReady) {
