@@ -127,10 +127,8 @@
       row.appendChild(check);
 
       var body = el("div", "mi-item-body");
-      var studentLabels = { "camp-a": "영어 수업", reading: "이야기 읽기",
-        "listen-find": "듣고 찾기", "look-speak": "그림 보고 따라 말하기",
-        writing: "영어로 쓰기", review: "배운 내용 복습" };
-      if (pm.grade === 3 && studentLabels[it.type]) {
+      var studentLabels = { "camp-a": "영어 수업" };
+      if (studentLabels[it.type]) {
         var lessonNo = { monday: 1, wednesday: 2, friday: 3 }[pm.day];
         var label = studentLabels[it.type];
         if (it.type === "camp-a" && lessonNo) label += " " + lessonNo;

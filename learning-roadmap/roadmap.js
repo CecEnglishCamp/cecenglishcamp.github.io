@@ -49,7 +49,7 @@
     var nav = document.getElementById("rm-grades");
     nav.innerHTML = "";
     GRADES.forEach(function (g) {
-      var b = el("button", "rm-grade-btn", "초등 " + g + "학년");
+      var b = el("button", "rm-grade-btn", "Grade " + g);
       b.type = "button";
       if (g === cur.grade) b.setAttribute("aria-current", "true");
       b.addEventListener("click", function () { go(g, 1); });
@@ -62,7 +62,7 @@
     nav.innerHTML = "";
     for (var w = 1; w <= WEEKS; w++) {
       (function (w) {
-        var b = el("button", "rm-week-btn", w + "주");
+        var b = el("button", "rm-week-btn", String(w));
         b.type = "button";
         b.setAttribute("aria-label", "Week " + pad(w));
         if (w === cur.week) b.setAttribute("aria-current", "true");
@@ -88,15 +88,20 @@
     var meta = STATUS[item.status] || STATUS.pending;
     var node = el("div", "rm-item is-overview" + (item.status === "ready" ? "" : " is-blocked"));
     node.appendChild(el("span", "rm-item-type", TYPE_LABEL[item.type] || item.type));
-    var title = el("span", "rm-item-title", item.title);
+    var title = el("span", "rm-item-title", item.title.replace(/Day\s*(\d+)\s*종합세트/g, "영어 수업 $1"));
     node.appendChild(title);
-    node.appendChild(el("span", "rm-badge " + meta.badge, meta.text));
+    if (item.status === "ready" && item.url) {
+      var open = el("a", "rm-badge ready sp-open", "수업 열기");
+      open.href = item.url;
+      node.appendChild(open);
+    } else node.appendChild(el("span", "rm-badge " + meta.badge, meta.text));
     return node;
   }
 
   function renderWeek(manifest, cur) {
     var main = document.getElementById("rm-week");
     main.innerHTML = "";
+    delete main.dataset.openReview;
 
     var entry = null;
     for (var i = 0; i < manifest.weeks.length; i++) {
@@ -119,6 +124,7 @@
       if (!items.length) return;
       var done = dayDone(cur.grade, entry.week, dk, items);
       var day = el("div", "rm-day" + (done ? " is-done" : ""));
+      day.dataset.day = dk;
 
       var label = el("p", "rm-day-label", DAY_LABEL[dk][0]);
       label.appendChild(el("span", null, DAY_LABEL[dk][1]));
@@ -156,23 +162,32 @@
       .then(function (json) { cache[grade] = json; return json; });
   }
 
+  var speakingCatalog;
+  function loadSpeakingCatalog() {
+    if (!speakingCatalog) speakingCatalog = fetch("manifests/speaking.json", {cache:"no-cache"})
+      .then(function (response) {
+        if (!response.ok) throw new Error("speaking catalog");
+        return response.json();
+      }).catch(function () { speakingCatalog = null; return {}; });
+    return speakingCatalog;
+  }
+
   function render() {
     var cur = qs();
     renderGrades(cur);
     renderWeeks(cur);
     var main = document.getElementById("rm-week");
     main.innerHTML = '<p class="rm-loading">불러오는 중…</p>';
-    loadManifest(cur.grade)
-      .then(function (m) {
-        var active = qs();
-        if (active.grade !== cur.grade || active.week !== cur.week) return;
-        if (cur.grade === 3 && window.renderGrade3Roadmap) {
-          window.renderGrade3Roadmap(m, cur.week, main);
-          if (location.hash) {
-            var target = document.getElementById(location.hash.slice(1));
-            if (target) target.scrollIntoView();
-          }
-        } else renderWeek(m, cur);
+    Promise.all([loadManifest(cur.grade), loadSpeakingCatalog()])
+      .then(function (result) {
+        var current = qs();
+        if (current.grade !== cur.grade || current.week !== cur.week) return;
+        renderWeek(result[0], cur);
+        if (window.CECRoadmapSpeaking && main.querySelector(".rm-days")) {
+          window.CECRoadmapSpeaking.render(result[0], cur, result[1], main);
+          var anchor = document.getElementById(location.hash.slice(1));
+          if (anchor) anchor.scrollIntoView();
+        }
       })
       .catch(function (err) {
         main.innerHTML = "";
